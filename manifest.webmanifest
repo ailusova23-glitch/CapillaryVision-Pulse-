@@ -1,0 +1,18 @@
+{
+  "name": "CapillaryVision Pulse",
+  "short_name": "CapillaryVision",
+  "description": "Безкоштовна екосистема превентивного самоконтролю мікроциркуляції та відновлення.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b070c",
+  "theme_color": "#1b070c",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2336101a'/%3E%3Cpath d='M56 44C56 28 74 18 96 18C118 18 136 28 136 44V116C136 150 118 174 96 174C74 174 56 150 56 116V44Z' fill='none' stroke='%23f7eef1' stroke-width='8'/%3E%3Cellipse cx='96' cy='96' rx='26' ry='16' fill='none' stroke='%23e11d48' stroke-width='7'/%3E%3Ccircle cx='96' cy='96' r='8' fill='%23f7eef1'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
