@@ -11,18 +11,52 @@
       --bg-main: #240912;
       --bg-panel: #330c19;
       --bg-card: #421121;
+      --bg-card-hover: #521629;
       --bg-input: #2a0a15;
       --text-main: #fff5f7;
       --text-muted: #e5b8c2;
       --accent: #e11d48;
       --accent-hover: #be123c;
+      --accent-soft: rgba(225, 29, 72, 0.2);
       --border: rgba(255, 214, 224, 0.16);
       --ok: #10b981;
       --warn: #f59e0b;
       --crit: #ef4444;
+      --info: #0ea5e9;
+      --gold: #fbbf24;
       --radius: 16px;
     }
+
+    body[data-theme="navy"] {
+      --bg-main: #08111e;
+      --bg-panel: #0e1a2d;
+      --bg-card: #13233b;
+      --bg-card-hover: #192d4b;
+      --bg-input: #0b1524;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --accent-soft: rgba(14, 165, 233, 0.18);
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    body[data-theme="light"] {
+      --bg-main: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-card: #f1f5f9;
+      --bg-card-hover: #e2e8f0;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #9f1239;
+      --accent-hover: #881337;
+      --accent-soft: rgba(159, 18, 57, 0.12);
+      --border: rgba(15, 23, 42, 0.14);
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -31,7 +65,11 @@
       min-height: 100vh;
       line-height: 1.5;
     }
+
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -41,14 +79,36 @@
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
     }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
-    .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+
+    .doc-brand { display: flex; align-items: center; gap: 12px; }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-lg { width: 88px; height: 88px; font-size: 2.1rem; }
+    .avatar img, .avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+    .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .muted { color: var(--text-muted); font-size: 0.9rem; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+
     input, select, textarea {
       width: 100%;
       background: var(--bg-input);
@@ -57,7 +117,11 @@
       border-radius: 10px;
       padding: 10px 12px;
       font-family: inherit;
+      font-size: 0.94rem;
     }
+
+    input[type="range"] { padding: 0; margin-top: 8px; }
+
     button, a.btn {
       display: inline-flex;
       align-items: center;
@@ -68,35 +132,167 @@
       border-radius: 10px;
       padding: 10px 16px;
       font-weight: 600;
+      font-size: 0.92rem;
       background: var(--bg-card);
       color: var(--text-main);
       font-family: inherit;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
+
+    button:hover:not(:disabled), a.btn:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover { background: var(--accent-hover); }
-    .pill { padding: 5px 12px; border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    body[data-theme="light"] button.danger { color: #991b1b; }
+    button.tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.ok { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
     .alert-card { border-left: 4px solid var(--crit); }
-    .code-badge { font-family: ui-monospace, monospace; font-weight: 800; padding: 8px 14px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--accent); display: inline-block; }
+    .code-badge {
+      font-family: ui-monospace, monospace;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--accent);
+      display: inline-block;
+    }
+
+    .photo-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px dashed var(--border);
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s linear; }
+
+    .sudoku-grid { display: grid; grid-template-columns: repeat(4, 46px); gap: 6px; margin: 10px 0; }
+    .sudoku-cell { width: 46px; height: 46px; text-align: center; padding: 0; font-weight: 700; }
+    .sudoku-cell.fixed { background: var(--bg-panel); opacity: 0.85; }
+
+    .rhythm-orb {
+      width: 76px; height: 76px; border-radius: 50%; background: var(--bg-input);
+      border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .rhythm-orb.beat-active { transform: scale(1.15); background: var(--accent); color: #fff; }
+
+    .mood-btn { flex: 1 1 130px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--bg-input); }
+    .mood-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .cal-day { padding: 10px 6px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg-card); text-align: center; font-weight: 800; }
+    .cal-day.st-ok { background: #10b981; border-color: #047857; color: #fff; }
+    .cal-day.st-warn { background: #f59e0b; border-color: #b45309; color: #111827; }
+    .cal-day.st-crit { background: #ef4444; border-color: #991b1b; color: #fff; }
+
+    .disclaimer {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+
+    .badge.locked { opacity: 0.58; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: none;
+      max-width: 340px;
+    }
+    .toast.show { display: block; }
+
     @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body>
+<body data-theme="burgundy">
   <header class="topbar">
-    <div>
-      <strong>CapillaryVision Pulse · Кабінет лікаря</strong>
-      <div class="muted" id="docBanner">Окремий простір фахівця</div>
+    <div class="doc-brand">
+      <div class="avatar" id="headerAvatar" aria-label="Фото лікаря">🩺</div>
+      <div>
+        <strong id="uiTopTitle">CapillaryVision Pulse · Кабінет лікаря</strong>
+        <div class="muted" id="docBanner">Окремий простір фахівця</div>
+      </div>
     </div>
     <div class="row">
+      <span class="pill" id="docStreakPill">🔥 Серія: 0 дн.</span>
+      <button id="btnToggleVoice">🔊 Голос: УВІМК</button>
       <span class="pill" id="docSyncPill">Канал: очікування</span>
-      <a class="btn" href="./index.html">← Простір користувача</a>
+      <a class="btn" href="./index.html" id="uiBackLink">← Вибір простору</a>
     </div>
   </header>
 
   <main class="wrap">
+    <div class="disclaimer">
+      <strong>Велнес-попередження:</strong> Платформа створена для превентивного самоконтролю мікроциркуляції та відновлення. Власні вимірювання лікаря — це особистий трекінг, а скринінг пацієнта не замінює ЕКГ, УЗД або очний огляд.
+    </div>
+
+    <!-- Реєстрація / Вхід лікаря -->
     <section class="panel" id="docAuthPanel">
-      <h1 style="margin:0 0 6px; font-size:1.45rem;">Вхід та картка лікаря / фахівця</h1>
-      <p class="muted" style="margin:0;">Окремий контур доступу (не використовує реєстрацію пацієнта). Для пілоту дані зберігаються локально, а обмін запитами й алертами йде за кодом <code>CV-...</code>.</p>
-      <div class="grid-2 mt-12">
+      <h1 style="margin:0 0 6px; font-size:1.45rem;" id="uiAuthTitle">Реєстрація та вхід лікаря / фахівця</h1>
+      <p class="muted" style="margin:0;" id="uiAuthSub">
+        Окремий контур доступу (не використовує реєстрацію пацієнта). Додайте фото в іконку для довіри пацієнтів, а обмін запитами й алертами йде за кодом <code>CV-...</code>.
+      </p>
+
+      <div class="photo-box mt-16">
+        <div class="avatar avatar-lg" id="authAvatarPreview">🩺</div>
+        <div>
+          <strong>Фото лікаря для іконки</strong>
+          <div class="muted" style="margin:4px 0 10px;">JPG, PNG або WebP — зберігається локально на цьому пристрої.</div>
+          <div class="row">
+            <label class="btn" style="cursor:pointer;">
+              📷 Завантажити фото
+              <input type="file" id="authPhotoInput" accept="image/*" style="display:none;" />
+            </label>
+            <button type="button" class="danger" id="btnRemoveAuthPhoto" style="display:none;">Прибрати фото</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
         <div>
           <label class="muted">ПІБ лікаря *</label>
           <input id="docName" placeholder="Др. Олена Коваленко" />
@@ -108,6 +304,7 @@
             <option value="Ангіолог / судинний хірург">Ангіолог / судинний хірург</option>
             <option value="Флеболог">Флеболог</option>
             <option value="Терапевт / сімейний лікар">Терапевт / сімейний лікар</option>
+            <option value="Психолог / реабілітолог">Психолог / реабілітолог</option>
           </select>
         </div>
         <div>
@@ -115,96 +312,438 @@
           <input id="docClinic" placeholder="Наприклад: НІТ ім. Л.Т. Малої" />
         </div>
         <div>
+          <label class="muted">Стаж (років)</label>
+          <input id="docExp" type="number" min="0" max="60" placeholder="Наприклад: 7" />
+        </div>
+        <div>
           <label class="muted">Номер сертифіката / ліцензії або ключ доступу *</label>
           <input id="docLicense" type="password" placeholder="Наприклад: DOC-UA-2026" />
         </div>
+        <div>
+          <label class="muted">Графік / формат прийому</label>
+          <input id="docSchedule" placeholder="Пн–Пт, 09:00–17:00 (онлайн / офлайн)" />
+        </div>
       </div>
-      <div class="row mt-12">
+
+      <div class="mt-12">
+        <label class="muted">Коротке привітання та опис підходу</label>
+        <textarea id="docBio" rows="2" placeholder="Наприклад: Допомагаю з профілактикою судинного спазму та оцінкою мікроциркуляції."></textarea>
+      </div>
+
+      <div class="row mt-16">
         <button class="primary" id="btnDocLogin">Увійти в кабінет лікаря</button>
         <span class="code-badge" id="docCodeBadge">DOC-CODE</span>
       </div>
     </section>
 
+    <!-- Робочий простір лікаря -->
     <section class="panel" id="docWorkspace" style="display:none;">
       <div class="row" style="justify-content:space-between;">
-        <div>
-          <h2 style="margin:0;">Панель спостереження пацієнтів</h2>
-          <div class="muted" id="docMetaText"></div>
+        <div class="doc-brand">
+          <div class="avatar avatar-lg" id="wsAvatar">🩺</div>
+          <div>
+            <h2 style="margin:0;" id="wsDocTitle">Панель лікаря</h2>
+            <div class="muted" id="docMetaText"></div>
+            <div class="row mt-12">
+              <span class="pill ok">✓ Пілотний профіль активний</span>
+              <span class="pill" id="wsExpBadge">Стаж: —</span>
+            </div>
+          </div>
         </div>
         <div class="row">
-          <button id="btnDocPollNow">Оновити канал</button>
-          <button id="btnDocLogout">Вийти</button>
+          <button id="btnExportDocPdf">📄 PDF-картка</button>
+          <button id="btnDocPollNow">↻ Оновити канал</button>
+          <button class="danger" id="btnDocLogout">Вийти</button>
         </div>
       </div>
 
-      <div class="grid-3 mt-12">
+      <div class="grid-3 mt-16">
         <div class="card"><div class="muted">ПІДКЛЮЧЕНІ КОДИ</div><div id="statPatients" style="font-size:1.5rem; font-weight:800;">0</div></div>
         <div class="card"><div class="muted">АЛЕРТИ ТА ЗВІТИ</div><div id="statAlerts" style="font-size:1.5rem; font-weight:800;">0</div></div>
-        <div class="card"><div class="muted">СТАТУС ВЕРИФІКАЦІЇ</div><div style="font-size:1.1rem; font-weight:700; margin-top:6px;">Пілотний ключ (очікує реєстру)</div></div>
+        <div class="card"><div class="muted">МОЇ САМО-СКАНИ</div><div id="statSelfScans" style="font-size:1.5rem; font-weight:800;">0</div></div>
       </div>
 
-      <div class="grid-2 mt-12">
-        <div class="card">
-          <strong>Підключити пацієнта за кодом</strong>
-          <div class="row mt-12">
-            <input id="patientCodeInput" placeholder="CV-XXXX-XXXX" style="flex:1; text-transform:uppercase;" />
-            <button class="primary" id="btnAddPatientCode">Додати</button>
-          </div>
-          <div id="patientsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
-        </div>
+      <div class="tabs-bar mt-16" role="tablist">
+        <button class="tab-btn active" data-dtab="patients">👥 Пацієнти</button>
+        <button class="tab-btn" data-dtab="alerts">🚨 Алерти та звіти</button>
+        <button class="tab-btn" data-dtab="selfcheck">🩺 Моє сканування і календар</button>
+        <button class="tab-btn" data-dtab="audio">🎧 Аудіорелакс</button>
+        <button class="tab-btn" data-dtab="clinics">🏥 Заклади</button>
+        <button class="tab-btn" data-dtab="progress">🏆 Прогрес і нагороди</button>
+        <button class="tab-btn" data-dtab="profile">⚙️ Профіль, мови та дані</button>
+      </div>
 
+      <!-- 1. Пацієнти -->
+      <div id="dtab-patients" class="mt-16">
+        <div class="grid-2">
+          <div class="card">
+            <strong>Підключити пацієнта за кодом</strong>
+            <div class="row mt-12">
+              <input id="patientCodeInput" placeholder="CV-XXXX-XXXX" style="flex:1; text-transform:uppercase;" />
+              <button class="primary" id="btnAddPatientCode">Додати</button>
+            </div>
+            <div id="patientsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <div class="card">
+            <strong>Клінічна рекомендація пацієнту</strong>
+            <div class="row mt-12"><select id="targetPatientSelect"></select></div>
+            <div class="row mt-12">
+              <button type="button" class="tpl-btn" data-tpl="Повторіть 30-с сканування у стані спокою після 5 хв відпочинку.">Шаблон: повторний скан</button>
+              <button type="button" class="tpl-btn" data-tpl="Контроль водного балансу, сну та м'якої розминки шиї/плечей.">Шаблон: гідратація і пауза</button>
+              <button type="button" class="tpl-btn" data-tpl="Рекомендую очний прийом та базову кардіо/УЗД-діагностику.">Шаблон: очний огляд</button>
+            </div>
+            <textarea id="docNoteInput" rows="3" class="mt-12" placeholder="Написати рекомендацію або запит на дообстеження..."></textarea>
+            <button class="primary mt-12" id="btnSendDocNote">Надіслати пацієнту</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Алерти -->
+      <div id="dtab-alerts" class="mt-16" style="display:none;">
         <div class="card">
-          <strong>Вхідні алерти, запити та повідомлення</strong>
+          <div class="row" style="justify-content:space-between;">
+            <strong>Вхідні алерти, запити та повідомлення</strong>
+            <select id="alertFilter" style="width:auto;">
+              <option value="all">Усі події</option>
+              <option value="alert">Лише критичні алерти</option>
+            </select>
+          </div>
           <div id="alertsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
       </div>
 
-      <div class="card mt-12">
-        <strong>Клінічна рекомендація пацієнту</strong>
-        <div class="row mt-12">
-          <select id="targetPatientSelect" style="max-width:260px;"></select>
-          <input id="docNoteInput" placeholder="Написати рекомендацію або запит на дообстеження..." style="flex:1;" />
-          <button class="primary" id="btnSendDocNote">Надіслати</button>
+      <!-- 3. Особистий самоконтроль лікаря (окреме сховище) -->
+      <div id="dtab-selfcheck" class="mt-16" style="display:none;">
+        <div class="disclaimer">
+          <strong>Окремий контур самоконтролю:</strong> Власні сканування, звички, завдання та календар лікаря зберігаються в <code>capillaryvision_doctor_self_v1</code> і не змішуються з картками пацієнтів.
+        </div>
+
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <strong>30-секундне сканування (особисте)</strong>
+            <div class="mt-12">
+              <label class="row" style="cursor:pointer;"><input type="checkbox" id="selfChkLens" style="width:auto;" /><span>1. Макролінза та підсвітка зафіксовані</span></label>
+              <label class="row mt-12" style="cursor:pointer;"><input type="checkbox" id="selfChkFinger" style="width:auto;" /><span>2. Палець стабільно у фокусі</span></label>
+            </div>
+            <div class="mt-12">
+              <div class="row" style="justify-content:space-between; font-size:0.86rem;">
+                <span id="selfScanPhase">Готово</span>
+                <span id="selfScanTimer">0 / 30 с</span>
+              </div>
+              <div class="progress-bar mt-12"><div class="progress-fill" id="selfScanBar"></div></div>
+            </div>
+            <div class="row mt-12">
+              <button class="primary" id="btnSelfStartScan" disabled>Старт 30-с аналізу</button>
+              <button id="btnSelfSimScan">Тест-результат</button>
+            </div>
+            <div id="selfScanLast" class="muted mt-12"></div>
+
+            <div class="mt-16">
+              <strong>Як ви почуваєтеся зараз?</strong>
+              <div class="row mt-12" id="docMoodRow">
+                <button type="button" class="mood-btn" data-mood="Спокійно">😌<span>Спокійно</span></button>
+                <button type="button" class="mood-btn" data-mood="Енергійно">⚡<span>Енергійно</span></button>
+                <button type="button" class="mood-btn" data-mood="Напружено">🌪️<span>Напружено</span></button>
+                <button type="button" class="mood-btn" data-mood="Втома після зміни">🌧️<span>Втома</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <strong>Когнітивна пауза (Міні-Судоку 4×4 та Ритм)</strong>
+            <div class="sudoku-grid" id="docSudokuBoard"></div>
+            <div class="row">
+              <button class="primary" id="btnCheckDocSudoku">Перевірити</button>
+              <button id="btnResetDocSudoku">Очистити</button>
+            </div>
+            <div id="docSudokuFb" class="muted mt-12"></div>
+
+            <div class="row mt-16">
+              <div class="rhythm-orb" id="docRhythmOrb">♪</div>
+              <div>
+                <div id="docRhythmScore" style="font-weight:700;">Влучень: 0 / 8</div>
+                <div class="row mt-12">
+                  <button id="btnDocStartRhythm">Старт ритму</button>
+                  <button class="primary" id="btnDocTapRhythm" disabled>У ритм!</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <strong>Звички відновлення лікаря</strong>
+            <div class="row mt-12">
+              <input id="selfHabitInput" placeholder="Наприклад: Пауза після чергування" style="flex:1;" />
+              <button class="primary" id="btnAddSelfHabit">+</button>
+            </div>
+            <div id="selfHabitsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <div class="card">
+            <strong>Щоденні завдання лікаря</strong>
+            <div class="row mt-12">
+              <input id="selfTaskInput" placeholder="Додати завдання..." style="flex:1;" />
+              <button class="primary" id="btnAddSelfTask">+</button>
+            </div>
+            <div id="selfTasksList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="row" style="justify-content:space-between;">
+            <strong>Календар самоконтролю лікаря</strong>
+            <div class="row">
+              <button id="btnSelfPrevMonth">←</button>
+              <strong id="selfCalTitle"></strong>
+              <button id="btnSelfNextMonth">→</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="selfCalGrid"></div>
+          <div id="selfCalDetails" class="muted mt-12">Оберіть день, щоб переглянути записи.</div>
+        </div>
+      </div>
+
+      <!-- 4. Аудіорелакс -->
+      <div id="dtab-audio" class="mt-16" style="display:none;">
+        <div class="card">
+          <strong>Таймер релаксації</strong>
+          <div class="row mt-12">
+            <select id="docRelaxMins" style="width:auto;">
+              <option value="1">1 хв</option>
+              <option value="3">3 хв</option>
+              <option value="5" selected>5 хв</option>
+              <option value="10">10 хв</option>
+            </select>
+            <button class="primary" id="btnDocStartTimer">Старт</button>
+            <button id="btnDocStopAudio">Зупинити все</button>
+            <span class="pill" id="docTimerDisp">Таймер: вимкнено</span>
+          </div>
+        </div>
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <strong>Генератор частот</strong>
+            <div class="row mt-12">
+              <select id="docFreqSelect" style="width:auto;"><option value="432">432 Гц</option><option value="528">528 Гц</option><option value="174">174 Гц</option></select>
+              <button class="primary" id="btnDocToggleTone">Увімкнути частоту</button>
+            </div>
+            <label class="mt-12" style="display:block;">Гучність: <span id="docToneVolLbl">25%</span><input type="range" id="docToneVol" min="0" max="100" value="25" /></label>
+          </div>
+          <div class="card">
+            <strong>Звуки природи та файл</strong>
+            <div class="row mt-12">
+              <select id="docNatureSelect" style="width:auto;"><option value="rain">М'який дощ</option><option value="waves">Морські хвилі</option><option value="wind">Тихий вітер</option></select>
+              <button class="primary" id="btnDocToggleNature">Увімкнути природу</button>
+            </div>
+            <input type="file" id="docAudioFile" accept=".mp3,.wav,audio/*" class="mt-12" />
+            <audio id="docAudioPlayer" controls style="width:100%; margin-top:8px; display:none;"></audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Заклади -->
+      <div id="dtab-clinics" class="mt-16" style="display:none;">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>Довідник закладів та центрів</strong>
+            <select id="docClinicCity" style="width:auto;">
+              <option value="all">Усі міста</option>
+              <option value="Харків">Харків</option>
+              <option value="Київ">Київ</option>
+              <option value="Львів">Львів</option>
+              <option value="Дніпро">Дніпро</option>
+              <option value="Одеса">Одеса</option>
+            </select>
+          </div>
+          <div id="docClinicsList" class="grid-2 mt-12"></div>
+        </div>
+      </div>
+
+      <!-- 6. Прогрес, еко-вплив і нагороди -->
+      <div id="dtab-progress" class="mt-16" style="display:none;">
+        <div class="grid-3">
+          <div class="card"><div class="muted">ЗБЕРЕЖЕНО ПАПЕРУ</div><div id="docEcoPaper" style="font-size:1.5rem; font-weight:800;">0 арк.</div></div>
+          <div class="card"><div class="muted">ЗМЕНШЕННЯ CO₂</div><div id="docEcoCo2" style="font-size:1.5rem; font-weight:800;">0.00 кг</div></div>
+          <div class="card"><div class="muted">САМО-СКАНУВАНЬ</div><div id="docEcoScans" style="font-size:1.5rem; font-weight:800;">0</div></div>
+        </div>
+        <div id="docBadgesGrid" class="grid-3 mt-16"></div>
+      </div>
+
+      <!-- 7. Профіль, мови, тема та резервні копії -->
+      <div id="dtab-profile" class="mt-16" style="display:none;">
+        <div class="grid-2">
+          <div class="card">
+            <strong>Візитка та фото лікаря</strong>
+            <div class="photo-box mt-12">
+              <div class="avatar avatar-lg" id="editAvatarPreview">🩺</div>
+              <div>
+                <label class="btn" style="cursor:pointer;">
+                  📷 Змінити фото
+                  <input type="file" id="editPhotoInput" accept="image/*" style="display:none;" />
+                </label>
+                <button type="button" class="danger mt-12" id="btnRemoveEditPhoto" style="display:none;">Прибрати фото</button>
+              </div>
+            </div>
+            <input id="editDocName" class="mt-12" placeholder="ПІБ лікаря" />
+            <input id="editDocClinic" class="mt-12" placeholder="Заклад / клініка" />
+            <input id="editDocSchedule" class="mt-12" placeholder="Графік прийому" />
+            <textarea id="editDocBio" rows="2" class="mt-12" placeholder="Привітання для пацієнтів"></textarea>
+            <button class="primary mt-12" id="btnSaveDocProfile">Зберегти картку</button>
+          </div>
+
+          <div class="card">
+            <strong>Мова, тема, голос та дані</strong>
+            <label class="muted mt-12" style="display:block;">Тема оформлення
+              <select id="docThemeSelect" class="mt-12">
+                <option value="burgundy">Бордова (CapillaryVision Pulse)</option>
+                <option value="navy">Dark Navy</option>
+                <option value="light">Світла денна</option>
+              </select>
+            </label>
+            <label class="muted mt-12" style="display:block;">Мова кабінету
+              <select id="docLangSelect" class="mt-12">
+                <option value="uk">Українська (UA)</option>
+                <option value="en">English (EN)</option>
+                <option value="ru">Русский (RU)</option>
+                <option value="de">Deutsch (DE)</option>
+                <option value="fr">Français (FR)</option>
+                <option value="pl">Polski (PL)</option>
+              </select>
+            </label>
+            <div class="mt-12">
+              <div class="muted">Персональний код прийому</div>
+              <div class="code-badge" id="wsDocCodeBadge"></div>
+            </div>
+            <div class="row mt-16">
+              <button id="btnExportDocJson">Експорт JSON</button>
+              <label class="btn" style="cursor:pointer;">Імпорт JSON<input type="file" id="importDocJsonInput" accept="application/json" style="display:none;" /></label>
+              <button class="danger" id="btnResetDocAll">Очистити дані лікаря</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
+  <div class="toast" id="docToast" role="status" aria-live="polite"></div>
+
   <script>
     const DOC_KEY = "capillaryvision_doctor_v1";
+    const SELF_KEY = "capillaryvision_doctor_self_v1";
     const RELAY = "https://ntfy.sh";
     const PREFIX = "capillaryvision-pulse-v1-";
-    let pollTimer = null;
+
+    const DOC_I18N = {
+      uk: { top: "CapillaryVision Pulse · Кабінет лікаря", back: "← Вибір простору", voiceOn: "🔊 Голос: УВІМК", voiceOff: "🔇 Голос: ВИМК" },
+      en: { top: "CapillaryVision Pulse · Doctor Portal", back: "← Role Select", voiceOn: "🔊 Voice: ON", voiceOff: "🔇 Voice: OFF" },
+      ru: { top: "CapillaryVision Pulse · Кабинет врача", back: "← Выбор роли", voiceOn: "🔊 Голос: ВКЛ", voiceOff: "🔇 Голос: ВЫКЛ" },
+      de: { top: "CapillaryVision Pulse · Arztportal", back: "← Auswahl", voiceOn: "🔊 Stimme: AN", voiceOff: "🔇 Stimme: AUS" },
+      fr: { top: "CapillaryVision Pulse · Espace médecin", back: "← Choix", voiceOn: "🔊 Voix : ON", voiceOff: "🔇 Voix : OFF" },
+      pl: { top: "CapillaryVision Pulse · Gabinet lekarza", back: "← Wybór", voiceOn: "🔊 Głos: WŁ", voiceOff: "🔇 Głos: WYŁ" }
+    };
+
+    const DOC_CLINICS = [
+      { city: "Харків", name: "ДУ «Національний інститут терапії ім. Л.Т. Малої»", addr: "просп. Любові Малої, 2-А" },
+      { city: "Київ", name: "ДУ «ННЦ Інститут кардіології ім. акад. М.Д. Стражеска»", addr: "вул. Святослава Хороброго, 5" },
+      { city: "Львів", name: "Львівський обласний кардіологічний центр", addr: "вул. Кульпарківська, 35" },
+      { city: "Дніпро", name: "КП «Дніпропетровський обласний центр діагностики»", addr: "вул. В. Липинського, 14" },
+      { city: "Одеса", name: "КНП «Одеська обласна клінічна лікарня»", addr: "вул. Академіка Заболотного, 26" }
+    ];
+
+    const DOC_SUDOKU = {
+      puzzle: [[1,0,3,0],[0,4,0,2],[2,0,4,0],[0,3,0,1]],
+      sol: [[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]]
+    };
+
+    let pollTimer = null, selfScanTimer = null, docRelaxTimer = null, docRhythmTimer = null;
+    let docRhythmBeats = 0, docRhythmHits = 0, docRhythmCanTap = false;
+    let audioCtx = null, toneOsc = null, toneGain = null, natureSrc = null;
     let sinceTs = Math.floor(Date.now() / 1000) - 600;
     let seen = new Set();
 
     function makeDocCode() {
       const ch = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let a = "", b = "";
-      for (let i = 0; i < 4; i++) { a += ch[Math.floor(Math.random()*ch.length)]; b += ch[Math.floor(Math.random()*ch.length)]; }
+      for (let i = 0; i < 4; i++) { a += ch[Math.floor(Math.random() * ch.length)]; b += ch[Math.floor(Math.random() * ch.length)]; }
       return `DOC-${a}-${b}`;
     }
 
-    let docState = JSON.parse(localStorage.getItem(DOC_KEY) || "null") || {
-      loggedIn: false,
-      code: makeDocCode(),
-      name: "",
-      spec: "Лікар-кардіолог",
-      clinic: "",
-      patients: [],
-      alerts: []
-    };
+    function createDefaultDocState() {
+      return {
+        loggedIn: false, code: makeDocCode(), name: "", spec: "Лікар-кардіолог",
+        clinic: "", expYears: "", schedule: "", bio: "", photoDataUrl: "",
+        theme: "burgundy", lang: "uk", voiceEnabled: true, patients: [], alerts: []
+      };
+    }
+
+    function createDefaultSelfState() {
+      return {
+        scans: [], mood: "",
+        habits: [{ id: "sh1", title: "Водний баланс під час зміни", count: 0 }, { id: "sh2", title: "Пауза для зору та шиї", count: 0 }],
+        tasks: [{ id: "st1", title: "Перевірити вхідні алерти", done: false }, { id: "st2", title: "Коротка розтяжка плечей", done: false }],
+        monthOffset: 0
+      };
+    }
+
+    let docState = Object.assign(createDefaultDocState(), JSON.parse(localStorage.getItem(DOC_KEY) || "null") || {});
+    let selfState = Object.assign(createDefaultSelfState(), JSON.parse(localStorage.getItem(SELF_KEY) || "null") || {});
 
     function saveDoc() { localStorage.setItem(DOC_KEY, JSON.stringify(docState)); }
-    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+    function saveSelf() { localStorage.setItem(SELF_KEY, JSON.stringify(selfState)); }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     function topicFor(code) { return PREFIX + String(code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, ""); }
+
+    function speak(text) {
+      if (!docState.voiceEnabled || !("speechSynthesis" in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const map = { uk: "uk-UA", en: "en-US", ru: "ru-RU", de: "de-DE", fr: "fr-FR", pl: "pl-PL" };
+        u.lang = map[docState.lang] || "uk-UA";
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("docToast");
+      t.textContent = msg; t.classList.add("show"); speak(msg);
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function applyAvatars() {
+      const html = docState.photoDataUrl ? `<img src="${docState.photoDataUrl}" alt="Фото лікаря" />` : "🩺";
+      ["headerAvatar", "authAvatarPreview", "wsAvatar", "editAvatarPreview"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.innerHTML = html;
+      });
+      const has = !!docState.photoDataUrl;
+      document.getElementById("btnRemoveAuthPhoto").style.display = has ? "inline-flex" : "none";
+      document.getElementById("btnRemoveEditPhoto").style.display = has ? "inline-flex" : "none";
+    }
+
+    function handlePhotoFile(file) {
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) { showToast("Оберіть фото до 1.5 МБ."); return; }
+      const reader = new FileReader();
+      reader.onload = () => { docState.photoDataUrl = String(reader.result || ""); saveDoc(); applyAvatars(); showToast("Фото лікаря оновлено."); };
+      reader.readAsDataURL(file);
+    }
+
+    function applyThemeLang() {
+      document.body.setAttribute("data-theme", docState.theme || "burgundy");
+      document.documentElement.lang = docState.lang || "uk";
+      document.getElementById("docThemeSelect").value = docState.theme || "burgundy";
+      document.getElementById("docLangSelect").value = docState.lang || "uk";
+      const pack = DOC_I18N[docState.lang] || DOC_I18N.uk;
+      document.getElementById("uiTopTitle").textContent = pack.top;
+      document.getElementById("uiBackLink").textContent = pack.back;
+      document.getElementById("btnToggleVoice").textContent = docState.voiceEnabled ? pack.voiceOn : pack.voiceOff;
+    }
 
     async function sendPacket(targetCode, payload) {
       try {
-        const res = await fetch(`${RELAY}/${encodeURIComponent(topicFor(targetCode))}`, {
-          method: "POST",
-          body: JSON.stringify({ ...payload, ts: Date.now() })
-        });
+        const res = await fetch(`${RELAY}/${encodeURIComponent(topicFor(targetCode))}`, { method: "POST", body: JSON.stringify({ ...payload, ts: Date.now() }) });
         return res.ok;
       } catch { return false; }
     }
@@ -217,124 +756,303 @@
         document.getElementById("docSyncPill").textContent = "Канал: підключено";
         const txt = await res.text();
         if (!txt.trim()) return;
+        let added = false;
         for (const line of txt.trim().split("\n")) {
           let w; try { w = JSON.parse(line); } catch { continue; }
           if (w.time && w.time > sinceTs) sinceTs = w.time;
           if (w.event !== "message" || !w.message) continue;
-          const key = w.id || w.message;
-          if (seen.has(key)) continue;
-          seen.add(key);
+          const key = w.id || w.message; if (seen.has(key)) continue; seen.add(key);
           let p; try { p = JSON.parse(w.message); } catch { continue; }
           if (!p.fromCode) continue;
-          if (!docState.patients.some(x => x.code === p.fromCode)) {
-            docState.patients.push({ code: p.fromCode, name: p.fromName || p.fromCode });
-          }
-          docState.alerts.unshift({
-            time: new Date().toLocaleString("uk-UA"),
-            fromCode: p.fromCode,
-            fromName: p.fromName || p.fromCode,
-            type: p.type || "message",
-            text: p.text || "Запит на спільний клінічний чат"
-          });
+          if (!docState.patients.some(x => x.code === p.fromCode)) docState.patients.push({ code: p.fromCode, name: p.fromName || p.fromCode, note: "" });
+          docState.alerts.unshift({ time: new Date().toLocaleString("uk-UA"), fromCode: p.fromCode, fromName: p.fromName || p.fromCode, isAlert: /АВТО-АЛЕРТ|критич/i.test(p.text || ""), text: p.text || "Запит на спільний клінічний чат" });
+          added = true;
         }
-        saveDoc();
-        renderDoc();
-      } catch {
-        document.getElementById("docSyncPill").textContent = "Канал: перевірка...";
+        if (added) { saveDoc(); renderDoc(); showToast("Отримано нове повідомлення або алерт."); }
+      } catch { document.getElementById("docSyncPill").textContent = "Канал: перевірка..."; }
+    }
+
+    function renderDocSudoku() {
+      const b = document.getElementById("docSudokuBoard"); b.innerHTML = "";
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 1; inp.className = "sudoku-cell"; inp.dataset.r = r; inp.dataset.c = c;
+        if (DOC_SUDOKU.puzzle[r][c]) { inp.value = DOC_SUDOKU.puzzle[r][c]; inp.disabled = true; inp.classList.add("fixed"); }
+        b.appendChild(inp);
       }
     }
 
+    function renderSelfCheck() {
+      const last = selfState.scans[0];
+      document.getElementById("selfScanLast").textContent = last ? `Останній особистий скан (${last.timestamp}): тонус ${last.tone}%, біо-вік ${last.bioAge} р., спазм "${last.spasm}".` : "Особистих сканувань ще немає.";
+      document.querySelectorAll("#docMoodRow .mood-btn").forEach(btn => btn.classList.toggle("selected", selfState.mood === btn.dataset.mood));
+
+      const hList = document.getElementById("selfHabitsList"); hList.innerHTML = "";
+      selfState.habits.forEach(h => {
+        const div = document.createElement("div"); div.className = "card row"; div.style.justifyContent = "space-between";
+        div.innerHTML = `<div><strong>${esc(h.title)}</strong> <span class="pill">${h.count}</span></div><button class="primary">+1</button>`;
+        div.querySelector("button").onclick = () => { h.count += 1; saveSelf(); renderSelfCheck(); };
+        hList.appendChild(div);
+      });
+
+      const tList = document.getElementById("selfTasksList"); tList.innerHTML = "";
+      selfState.tasks.forEach((t, idx) => {
+        const div = document.createElement("div"); div.className = "card row"; div.style.justifyContent = "space-between";
+        div.innerHTML = `<label class="row" style="cursor:pointer; flex:1;"><input type="checkbox" ${t.done ? "checked" : ""} style="width:auto;" /><span style="${t.done ? "text-decoration:line-through;opacity:.7" : ""}">${esc(t.title)}</span></label><button class="danger" style="padding:4px 9px;">✕</button>`;
+        div.querySelector("input").onchange = e => { t.done = e.target.checked; saveSelf(); renderSelfCheck(); };
+        div.querySelector("button").onclick = () => { selfState.tasks.splice(idx, 1); saveSelf(); renderSelfCheck(); };
+        tList.appendChild(div);
+      });
+
+      const now = new Date(), target = new Date(now.getFullYear(), now.getMonth() + selfState.monthOffset, 1);
+      const y = target.getFullYear(), m = target.getMonth();
+      document.getElementById("selfCalTitle").textContent = target.toLocaleDateString("uk-UA", { month: "long", year: "numeric" });
+      const days = new Date(y, m + 1, 0).getDate(), grid = document.getElementById("selfCalGrid"); grid.innerHTML = "";
+      for (let d = 1; d <= days; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dayScans = selfState.scans.filter(s => s.dateISO === iso);
+        let cls = dayScans.length ? (dayScans[0].tone < 55 ? "st-crit" : dayScans[0].tone < 75 ? "st-warn" : "st-ok") : "";
+        const btn = document.createElement("button"); btn.className = `cal-day ${cls}`; btn.textContent = d;
+        btn.onclick = () => { document.getElementById("selfCalDetails").textContent = dayScans.length ? `${iso}: сканувань ${dayScans.length}, останній тонус ${dayScans[0].tone}%.` : `${iso}: особистих сканувань не було.`; };
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderClinicsAndProgress() {
+      const city = document.getElementById("docClinicCity").value;
+      const cList = document.getElementById("docClinicsList");
+      const items = DOC_CLINICS.filter(c => city === "all" || c.city === city);
+      cList.innerHTML = items.map(c => `<div class="card"><span class="pill">${esc(c.city)}</span><div class="mt-12"><strong>${esc(c.name)}</strong></div><div class="muted mt-12">${esc(c.addr)}</div></div>`).join("");
+
+      const cnt = selfState.scans.length;
+      document.getElementById("docEcoScans").textContent = String(cnt);
+      document.getElementById("docEcoPaper").textContent = `${cnt * 2} арк.`;
+      document.getElementById("docEcoCo2").textContent = `${(cnt * 0.08).toFixed(2)} кг`;
+      document.getElementById("docStreakPill").textContent = `🔥 Серія: ${cnt ? 1 : 0} дн.`;
+
+      const badges = [
+        { e: "🩺", t: "Перший само-скан", ok: cnt >= 1 },
+        { e: "👥", t: "Клінічний зв'язок", ok: docState.patients.length >= 1 },
+        { e: "🌱", t: "Еко-практика", ok: cnt >= 3 }
+      ];
+      document.getElementById("docBadgesGrid").innerHTML = badges.map(b => `<div class="card badge ${b.ok ? "" : "locked"}"><div style="font-size:1.4rem;">${b.e}</div><strong class="mt-12" style="display:block;">${b.t}</strong><div class="mt-12"><span class="pill">${b.ok ? "✅ Відкрито" : "🔒 Заблоковано"}</span></div></div>`).join("");
+    }
+
     function renderDoc() {
+      applyThemeLang(); applyAvatars();
       document.getElementById("docCodeBadge").textContent = docState.code;
+      document.getElementById("wsDocCodeBadge").textContent = docState.code;
       document.getElementById("docAuthPanel").style.display = docState.loggedIn ? "none" : "block";
       document.getElementById("docWorkspace").style.display = docState.loggedIn ? "block" : "none";
       if (!docState.loggedIn) return;
 
+      document.getElementById("wsDocTitle").textContent = docState.name || "Панель лікаря";
       document.getElementById("docBanner").textContent = `${docState.name} · ${docState.spec} (${docState.code})`;
-      document.getElementById("docMetaText").textContent = `${docState.clinic} · Код прийому: ${docState.code}`;
+      document.getElementById("docMetaText").textContent = `${docState.clinic}${docState.schedule ? " · " + docState.schedule : ""}`;
+      document.getElementById("wsExpBadge").textContent = `Стаж: ${docState.expYears ? docState.expYears + " р." : "—"}`;
       document.getElementById("statPatients").textContent = String(docState.patients.length);
       document.getElementById("statAlerts").textContent = String(docState.alerts.length);
+      document.getElementById("statSelfScans").textContent = String(selfState.scans.length);
 
-      const pList = document.getElementById("patientsList");
-      const sel = document.getElementById("targetPatientSelect");
-      pList.innerHTML = "";
+      document.getElementById("editDocName").value = docState.name || "";
+      document.getElementById("editDocClinic").value = docState.clinic || "";
+      document.getElementById("editDocSchedule").value = docState.schedule || "";
+      document.getElementById("editDocBio").value = docState.bio || "";
+
+      const pList = document.getElementById("patientsList"), sel = document.getElementById("targetPatientSelect");
+      pList.innerHTML = docState.patients.length ? "" : `<div class="muted">Ще немає підключених пацієнтів.</div>`;
       sel.innerHTML = "";
-      docState.patients.forEach(p => {
-        const div = document.createElement("div");
-        div.className = "card";
-        div.innerHTML = `<strong>${esc(p.name)}</strong> <span class="muted">(${esc(p.code)})</span>`;
+      docState.patients.forEach((p, idx) => {
+        const div = document.createElement("div"); div.className = "card";
+        div.innerHTML = `<div class="row" style="justify-content:space-between;"><div><strong>${esc(p.name)}</strong> <span class="muted">(${esc(p.code)})</span></div><button class="danger" style="padding:5px 10px;font-size:.8rem;">Прибрати</button></div><input class="mt-12 note-inp" placeholder="Приватна нотатка лікаря..." value="${esc(p.note || "")}" />`;
+        div.querySelector(".note-inp").onchange = e => { p.note = e.target.value; saveDoc(); };
+        div.querySelector(".danger").onclick = () => { docState.patients.splice(idx, 1); saveDoc(); renderDoc(); };
         pList.appendChild(div);
-        const opt = document.createElement("option");
-        opt.value = p.code;
-        opt.textContent = `${p.name} (${p.code})`;
-        sel.appendChild(opt);
+        const opt = document.createElement("option"); opt.value = p.code; opt.textContent = `${p.name} (${p.code})`; sel.appendChild(opt);
       });
 
-      const aList = document.getElementById("alertsList");
-      aList.innerHTML = docState.alerts.length ? "" : `<div class="muted">Вхідних алертів і запитів поки немає.</div>`;
-      docState.alerts.slice(0, 20).forEach(a => {
-        const div = document.createElement("div");
-        div.className = "card alert-card";
-        div.innerHTML = `<strong>${esc(a.fromName)}</strong> <span class="muted">(${esc(a.time)})</span><div class="mt-12">${esc(a.text)}</div>`;
-        aList.appendChild(div);
-      });
+      const filter = document.getElementById("alertFilter").value;
+      const items = docState.alerts.filter(a => filter === "alert" ? a.isAlert : true);
+      document.getElementById("alertsList").innerHTML = items.length ? items.slice(0, 25).map(a => `<div class="card ${a.isAlert ? "alert-card" : ""}"><strong>${esc(a.fromName)}</strong> <span class="muted">(${esc(a.time)})</span><div class="mt-12">${esc(a.text)}</div></div>`).join("") : `<div class="muted">Подій за обраним фільтром немає.</div>`;
+
+      renderSelfCheck();
+      renderClinicsAndProgress();
     }
 
+    function recordSelfScan(elevated) {
+      selfState.scans.unshift({
+        dateISO: new Date().toISOString().slice(0, 10),
+        timestamp: new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        tone: elevated ? 66 : 86 + Math.floor(Math.random() * 9),
+        bioAge: elevated ? 35 : 27,
+        spasm: elevated ? "Підвищений" : "Низький"
+      });
+      saveSelf(); renderDoc(); showToast("Особистий скан збережено.");
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function stopDocAudio() {
+      clearInterval(docRelaxTimer);
+      if (toneOsc) { try { toneOsc.stop(); } catch {} toneOsc = null; document.getElementById("btnDocToggleTone").textContent = "Увімкнути частоту"; }
+      if (natureSrc) { try { natureSrc.stop(); } catch {} natureSrc = null; document.getElementById("btnDocToggleNature").textContent = "Увімкнути природу"; }
+      document.getElementById("docTimerDisp").textContent = "Таймер: вимкнено";
+    }
+
+    document.getElementById("authPhotoInput").onchange = e => handlePhotoFile(e.target.files[0]);
+    document.getElementById("editPhotoInput").onchange = e => handlePhotoFile(e.target.files[0]);
+    document.getElementById("btnRemoveAuthPhoto").onclick = document.getElementById("btnRemoveEditPhoto").onclick = () => { docState.photoDataUrl = ""; saveDoc(); applyAvatars(); showToast("Фото видалено."); };
+
     document.getElementById("btnDocLogin").onclick = () => {
-      const name = document.getElementById("docName").value.trim();
-      const clinic = document.getElementById("docClinic").value.trim();
-      const lic = document.getElementById("docLicense").value.trim();
-      if (!name || !clinic || !lic) { alert("Заповніть ПІБ, заклад та ключ/сертифікат лікаря."); return; }
-      docState.loggedIn = true;
-      docState.name = name;
-      docState.spec = document.getElementById("docSpec").value;
-      docState.clinic = clinic;
-      saveDoc();
-      renderDoc();
-      clearInterval(pollTimer);
-      pollInbox();
-      pollTimer = setInterval(pollInbox, 4000);
+      const name = document.getElementById("docName").value.trim(), clinic = document.getElementById("docClinic").value.trim(), lic = document.getElementById("docLicense").value.trim();
+      if (!name || !clinic || !lic) { showToast("Заповніть ПІБ, заклад та сертифікат/ключ."); return; }
+      docState.loggedIn = true; docState.name = name; docState.spec = document.getElementById("docSpec").value;
+      docState.clinic = clinic; docState.expYears = document.getElementById("docExp").value.trim();
+      docState.schedule = document.getElementById("docSchedule").value.trim(); docState.bio = document.getElementById("docBio").value.trim();
+      saveDoc(); renderDoc(); clearInterval(pollTimer); pollInbox(); pollTimer = setInterval(pollInbox, 4000);
     };
+    document.getElementById("btnDocLogout").onclick = () => { docState.loggedIn = false; saveDoc(); clearInterval(pollTimer); renderDoc(); };
 
-    document.getElementById("btnDocLogout").onclick = () => {
-      docState.loggedIn = false;
-      saveDoc();
-      clearInterval(pollTimer);
-      renderDoc();
-    };
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      ["patients", "alerts", "selfcheck", "audio", "clinics", "progress", "profile"].forEach(k => {
+        document.getElementById("dtab-" + k).style.display = k === btn.dataset.dtab ? "block" : "none";
+      });
+    });
 
+    document.querySelectorAll(".tpl-btn").forEach(btn => btn.onclick = () => { document.getElementById("docNoteInput").value = btn.dataset.tpl; });
     document.getElementById("btnAddPatientCode").onclick = async () => {
       const code = document.getElementById("patientCodeInput").value.trim().toUpperCase();
-      if (!/^[A-Z0-9-]{4,24}$/.test(code)) { alert("Введіть коректний код пацієнта."); return; }
-      if (!docState.patients.some(p => p.code === code)) {
-        docState.patients.push({ code, name: `Пацієнт (${code})` });
-      }
-      await sendPacket(code, {
-        type: "chat_request",
-        fromCode: docState.code,
-        fromName: `${docState.name} (${docState.spec})`,
-        role: "Лікар-кардіолог"
-      });
-      document.getElementById("patientCodeInput").value = "";
-      saveDoc();
-      renderDoc();
+      if (!/^[A-Z0-9-]{4,24}$/.test(code)) { showToast("Введіть коректний код пацієнта."); return; }
+      if (!docState.patients.some(p => p.code === code)) docState.patients.push({ code, name: `Пацієнт (${code})`, note: "" });
+      await sendPacket(code, { type: "chat_request", fromCode: docState.code, fromName: `${docState.name} (${docState.spec})`, role: "Лікар-кардіолог" });
+      document.getElementById("patientCodeInput").value = ""; saveDoc(); renderDoc(); showToast("Запит надіслано.");
     };
 
     document.getElementById("btnSendDocNote").onclick = async () => {
-      const code = document.getElementById("targetPatientSelect").value;
-      const text = document.getElementById("docNoteInput").value.trim();
+      const code = document.getElementById("targetPatientSelect").value, text = document.getElementById("docNoteInput").value.trim();
       if (!code || !text) return;
-      const ok = await sendPacket(code, {
-        type: "chat_message",
-        fromCode: docState.code,
-        fromName: `${docState.name} (${docState.spec})`,
-        text: `[Рекомендація лікаря]: ${text}`
-      });
-      document.getElementById("docNoteInput").value = "";
-      alert(ok ? "Рекомендацію надіслано пацієнту." : "Не вдалося доставити повідомлення.");
+      const ok = await sendPacket(code, { type: "chat_message", fromCode: docState.code, fromName: `${docState.name} (${docState.spec})`, text: `[Рекомендація лікаря]: ${text}` });
+      document.getElementById("docNoteInput").value = ""; showToast(ok ? "Рекомендацію надіслано." : "Помилка доставки.");
     };
 
+    document.getElementById("alertFilter").onchange = renderDoc;
     document.getElementById("btnDocPollNow").onclick = pollInbox;
+    document.getElementById("btnToggleVoice").onclick = () => { docState.voiceEnabled = !docState.voiceEnabled; saveDoc(); applyThemeLang(); };
+    document.getElementById("docThemeSelect").onchange = e => { docState.theme = e.target.value; saveDoc(); applyThemeLang(); };
+    document.getElementById("docLangSelect").onchange = e => { docState.lang = e.target.value; saveDoc(); applyThemeLang(); };
+
+    document.getElementById("btnSaveDocProfile").onclick = () => {
+      docState.name = document.getElementById("editDocName").value.trim() || docState.name;
+      docState.clinic = document.getElementById("editDocClinic").value.trim();
+      docState.schedule = document.getElementById("editDocSchedule").value.trim();
+      docState.bio = document.getElementById("editDocBio").value.trim();
+      saveDoc(); renderDoc(); showToast("Картку лікаря збережено.");
+    };
+
+    document.getElementById("btnExportDocPdf").onclick = () => {
+      const w = window.open("", "_blank", "width=820,height=640"); if (!w) return;
+      const img = docState.photoDataUrl ? `<img src="${docState.photoDataUrl}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #881337;" />` : "";
+      w.document.write(`<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>Картка лікаря</title><style>body{font-family:DejaVu Sans,Arial,sans-serif;padding:24px;color:#1f1418}h1{color:#881337;border-bottom:2px solid #881337}</style></head><body><h1>CapillaryVision Pulse — Картка фахівця</h1><div style="display:flex;gap:14px;align-items:center;">${img}<div><strong>${esc(docState.name)}</strong><br>${esc(docState.spec)} · ${esc(docState.clinic)}<br>Код: <code>${esc(docState.code)}</code></div></div><p class="mt-12">${esc(docState.bio || "")}</p><script>setTimeout(()=>window.print(),250)</script></body></html>`);
+      w.document.close();
+    };
+
+    document.getElementById("selfChkLens").onchange = document.getElementById("selfChkFinger").onchange = () => {
+      document.getElementById("btnSelfStartScan").disabled = !(document.getElementById("selfChkLens").checked && document.getElementById("selfChkFinger").checked);
+    };
+    document.getElementById("btnSelfStartScan").onclick = () => {
+      if (selfScanTimer) return; let sec = 0;
+      document.getElementById("btnSelfStartScan").disabled = true; document.getElementById("selfScanPhase").textContent = "Аналіз...";
+      selfScanTimer = setInterval(() => {
+        sec += 1; document.getElementById("selfScanBar").style.width = Math.round((sec / 30) * 100) + "%"; document.getElementById("selfScanTimer").textContent = `${sec} / 30 с`;
+        if (sec >= 30) { clearInterval(selfScanTimer); selfScanTimer = null; document.getElementById("selfScanPhase").textContent = "Готово"; recordSelfScan(false); }
+      }, 1000);
+    };
+    document.getElementById("btnSelfSimScan").onclick = () => recordSelfScan(selfState.scans.length % 2 === 1);
+
+    document.querySelectorAll("#docMoodRow .mood-btn").forEach(btn => btn.onclick = () => { selfState.mood = btn.dataset.mood; saveSelf(); renderSelfCheck(); });
+
+    document.getElementById("btnCheckDocSudoku").onclick = () => {
+      let ok = true;
+      document.querySelectorAll("#docSudokuBoard .sudoku-cell").forEach(inp => {
+        if (Number(inp.value) !== DOC_SUDOKU.sol[Number(inp.dataset.r)][Number(inp.dataset.c)]) ok = false;
+      });
+      document.getElementById("docSudokuFb").textContent = ok ? "✅ Розв'язано правильно!" : "Перевірте клітинки 1–4.";
+    };
+    document.getElementById("btnResetDocSudoku").onclick = renderDocSudoku;
+
+    document.getElementById("btnDocStartRhythm").onclick = () => {
+      clearInterval(docRhythmTimer); docRhythmBeats = 0; docRhythmHits = 0;
+      document.getElementById("btnDocTapRhythm").disabled = false;
+      const orb = document.getElementById("docRhythmOrb");
+      docRhythmTimer = setInterval(() => {
+        docRhythmBeats += 1; orb.classList.add("beat-active"); docRhythmCanTap = true;
+        setTimeout(() => { orb.classList.remove("beat-active"); docRhythmCanTap = false; }, 360);
+        if (docRhythmBeats >= 8) { clearInterval(docRhythmTimer); document.getElementById("btnDocTapRhythm").disabled = true; document.getElementById("docRhythmScore").textContent = `Влучень: ${docRhythmHits} / 8`; }
+      }, 750);
+    };
+    document.getElementById("btnDocTapRhythm").onclick = () => { if (docRhythmCanTap) { docRhythmCanTap = false; docRhythmHits += 1; document.getElementById("docRhythmScore").textContent = `Влучень: ${docRhythmHits} / 8`; } };
+
+    document.getElementById("btnAddSelfHabit").onclick = () => { const i = document.getElementById("selfHabitInput"); if (!i.value.trim()) return; selfState.habits.push({ id: "sh_" + Date.now(), title: i.value.trim(), count: 0 }); i.value = ""; saveSelf(); renderSelfCheck(); };
+    document.getElementById("btnAddSelfTask").onclick = () => { const i = document.getElementById("selfTaskInput"); if (!i.value.trim()) return; selfState.tasks.push({ id: "st_" + Date.now(), title: i.value.trim(), done: false }); i.value = ""; saveSelf(); renderSelfCheck(); };
+    document.getElementById("btnSelfPrevMonth").onclick = () => { selfState.monthOffset -= 1; saveSelf(); renderSelfCheck(); };
+    document.getElementById("btnSelfNextMonth").onclick = () => { selfState.monthOffset += 1; saveSelf(); renderSelfCheck(); };
+
+    document.getElementById("btnDocStartTimer").onclick = () => {
+      stopDocAudio(); let left = Number(document.getElementById("docRelaxMins").value) * 60;
+      const tick = () => { document.getElementById("docTimerDisp").textContent = `Залишилось: ${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`; if (left <= 0) stopDocAudio(); left -= 1; };
+      tick(); docRelaxTimer = setInterval(tick, 1000);
+    };
+    document.getElementById("btnDocStopAudio").onclick = stopDocAudio;
+
+    document.getElementById("btnDocToggleTone").onclick = () => {
+      ensureAudio(); const btn = document.getElementById("btnDocToggleTone");
+      if (toneOsc) { toneOsc.stop(); toneOsc = null; btn.textContent = "Увімкнути частоту"; return; }
+      toneOsc = audioCtx.createOscillator(); toneGain = audioCtx.createGain();
+      toneOsc.frequency.value = Number(document.getElementById("docFreqSelect").value);
+      toneGain.gain.value = (Number(document.getElementById("docToneVol").value) / 100) * 0.15;
+      toneOsc.connect(toneGain); toneGain.connect(audioCtx.destination); toneOsc.start(); btn.textContent = "Вимкнути частоту";
+    };
+    document.getElementById("docToneVol").oninput = e => { document.getElementById("docToneVolLbl").textContent = `${e.target.value}%`; if (toneGain) toneGain.gain.value = (Number(e.target.value) / 100) * 0.15; };
+
+    document.getElementById("btnDocToggleNature").onclick = () => {
+      ensureAudio(); const btn = document.getElementById("btnDocToggleNature");
+      if (natureSrc) { natureSrc.stop(); natureSrc = null; btn.textContent = "Увімкнути природу"; return; }
+      const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.08;
+      natureSrc = audioCtx.createBufferSource(); natureSrc.buffer = buf; natureSrc.loop = true; natureSrc.connect(audioCtx.destination); natureSrc.start(); btn.textContent = "Вимкнути природу";
+    };
+    document.getElementById("docAudioFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const p = document.getElementById("docAudioPlayer"); p.src = URL.createObjectURL(f); p.style.display = "block"; };
+
+    document.getElementById("docClinicCity").onchange = renderClinicsAndProgress;
+
+    document.getElementById("btnExportDocJson").onclick = () => {
+      const blob = new Blob([JSON.stringify({ doctor: docState, self: selfState }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "capillaryvision-doctor-backup.json"; a.click();
+    };
+    document.getElementById("importDocJsonInput").onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(String(r.result || "{}"));
+          if (d.doctor) { docState = Object.assign(createDefaultDocState(), d.doctor); saveDoc(); }
+          if (d.self) { selfState = Object.assign(createDefaultSelfState(), d.self); saveSelf(); }
+          renderDoc(); showToast("Резервну копію відновлено.");
+        } catch { showToast("Некоректний JSON-файл."); }
+      };
+      r.readAsText(f);
+    };
+    document.getElementById("btnResetDocAll").onclick = () => {
+      if (!confirm("Очистити всі локальні дані кабінету лікаря?")) return;
+      localStorage.removeItem(DOC_KEY); localStorage.removeItem(SELF_KEY);
+      docState = createDefaultDocState(); selfState = createDefaultSelfState();
+      renderDoc(); showToast("Дані очищено.");
+    };
+
+    renderDocSudoku();
     renderDoc();
     if (docState.loggedIn) { pollInbox(); pollTimer = setInterval(pollInbox, 4000); }
   </script>
