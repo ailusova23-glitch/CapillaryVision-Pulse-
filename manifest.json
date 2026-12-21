@@ -2,7 +2,7 @@
   "name": "CapillaryVision Pulse — HealthTech & DeepTech Ecosystem",
   "short_name": "CapillaryPulse",
   "description": "Інтелектуальна DeepTech-екосистема превентивного самоконтролю мікроциркуляції та відновлення.",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
