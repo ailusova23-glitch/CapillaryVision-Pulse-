@@ -64,12 +64,13 @@
       color: var(--text-main);
       min-height: 100vh;
       line-height: 1.5;
+      overflow-x: hidden;
     }
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 25;
+      z-index: 30;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -82,6 +83,17 @@
 
     .doc-brand { display: flex; align-items: center; gap: 12px; }
 
+    .icon-btn {
+      padding: 8px 12px;
+      font-size: 1.08rem;
+      line-height: 1;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
     .avatar {
       width: 46px;
       height: 46px;
@@ -91,19 +103,67 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.1rem;
+      font-weight: 700;
       overflow: hidden;
       flex-shrink: 0;
     }
 
-    .avatar-lg { width: 88px; height: 88px; font-size: 2.1rem; }
+    .avatar-lg { width: 88px; height: 88px; font-size: 1.8rem; }
     .avatar img, .avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
-    .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 18px;
+      align-items: start;
+      transition: grid-template-columns 0.2s ease;
+    }
+
+    .doc-layout.menu-collapsed { grid-template-columns: 1fr; }
+    .doc-layout.menu-collapsed .doc-sidebar { display: none; }
+
+    .doc-sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side-nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .side-nav-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; min-width: 0; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-width: 0; }
     .muted { color: var(--text-muted); font-size: 0.9rem; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .mt-12 { margin-top: 12px; }
@@ -145,7 +205,6 @@
     button.primary:hover:not(:disabled) { background: var(--accent-hover); }
     button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
     body[data-theme="light"] button.danger { color: #991b1b; }
-    button.tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     .pill {
       padding: 5px 12px;
@@ -182,13 +241,20 @@
       border: 1px dashed var(--border);
     }
 
-    .tabs-bar {
+    .cam-box {
+      position: relative;
+      background: #090608;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      min-height: 210px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 14px;
     }
+
+    video { max-width: 100%; max-height: 230px; border-radius: 10px; }
 
     .progress-bar {
       width: 100%;
@@ -245,21 +311,26 @@
     }
     .toast.show { display: block; }
 
-    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .doc-layout { grid-template-columns: 1fr; }
+      .doc-sidebar { position: static; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body data-theme="burgundy">
   <header class="topbar">
     <div class="doc-brand">
-      <div class="avatar" id="headerAvatar" aria-label="Фото лікаря">🩺</div>
+      <button class="icon-btn" id="btnDocToggleMenu" aria-label="Відкрити або згорнути меню" aria-expanded="true">☰</button>
+      <div class="avatar" id="headerAvatar" aria-label="Фото лікаря">MD</div>
       <div>
         <strong id="uiTopTitle">CapillaryVision Pulse · Кабінет лікаря</strong>
         <div class="muted" id="docBanner">Окремий простір фахівця</div>
       </div>
     </div>
     <div class="row">
-      <span class="pill" id="docStreakPill">🔥 Серія: 0 дн.</span>
-      <button id="btnToggleVoice">🔊 Голос: УВІМК</button>
+      <span class="pill" id="docStreakPill">Серія: 0 дн.</span>
+      <button id="btnToggleVoice">Голос: УВІМК</button>
       <span class="pill" id="docSyncPill">Канал: очікування</span>
       <a class="btn" href="./index.html" id="uiBackLink">← Вибір простору</a>
     </div>
@@ -277,13 +348,13 @@
       </p>
 
       <div class="photo-box mt-16">
-        <div class="avatar avatar-lg" id="authAvatarPreview">🩺</div>
+        <div class="avatar avatar-lg" id="authAvatarPreview">MD</div>
         <div>
           <strong>Фото лікаря для іконки</strong>
           <div class="muted" style="margin:4px 0 10px;">JPG, PNG або WebP — зберігається локально на цьому пристрої.</div>
           <div class="row">
             <label class="btn" style="cursor:pointer;">
-              📷 Завантажити фото
+              Завантажити фото
               <input type="file" id="authPhotoInput" accept="image/*" style="display:none;" />
             </label>
             <button type="button" class="danger" id="btnRemoveAuthPhoto" style="display:none;">Прибрати фото</button>
@@ -335,287 +406,299 @@
       </div>
     </section>
 
-    <section class="panel" id="docWorkspace" style="display:none;">
-      <div class="row" style="justify-content:space-between;">
-        <div class="doc-brand">
-          <div class="avatar avatar-lg" id="wsAvatar">🩺</div>
-          <div>
-            <h2 style="margin:0;" id="wsDocTitle">Панель лікаря</h2>
-            <div class="muted" id="docMetaText"></div>
-            <div class="row mt-12">
-              <span class="pill ok">✓ Пілотний профіль активний</span>
-              <span class="pill" id="wsExpBadge">Стаж: —</span>
-            </div>
-          </div>
-        </div>
-        <div class="row">
-          <button id="btnExportDocPdf">📄 PDF-картка</button>
-          <button id="btnDocPollNow">↻ Оновити канал</button>
-          <button class="danger" id="btnDocLogout">Вийти</button>
-        </div>
-      </div>
+    <div class="doc-layout" id="docLayout" style="display:none;">
+      <aside class="doc-sidebar" id="docSidebar" aria-label="Навігація кабінету лікаря">
+        <button class="side-nav-btn active" data-dtab="patients">Пацієнти</button>
+        <button class="side-nav-btn" data-dtab="alerts">Алерти та звіти</button>
+        <button class="side-nav-btn" data-dtab="selfcheck">Моє сканування і календар</button>
+        <button class="side-nav-btn" data-dtab="audio">Аудіорелакс</button>
+        <button class="side-nav-btn" data-dtab="clinics">Заклади</button>
+        <button class="side-nav-btn" data-dtab="progress">Прогрес і нагороди</button>
+        <button class="side-nav-btn" data-dtab="profile">Профіль, мови та дані</button>
+      </aside>
 
-      <div class="grid-3 mt-16">
-        <div class="card"><div class="muted">ПІДКЛЮЧЕНІ КОДИ</div><div id="statPatients" style="font-size:1.5rem; font-weight:800;">0</div></div>
-        <div class="card"><div class="muted">АЛЕРТИ ТА ЗВІТИ</div><div id="statAlerts" style="font-size:1.5rem; font-weight:800;">0</div></div>
-        <div class="card"><div class="muted">МОЇ САМО-СКАНИ</div><div id="statSelfScans" style="font-size:1.5rem; font-weight:800;">0</div></div>
-      </div>
-
-      <div class="tabs-bar mt-16" role="tablist">
-        <button class="tab-btn active" data-dtab="patients">👥 Пацієнти</button>
-        <button class="tab-btn" data-dtab="alerts">🚨 Алерти та звіти</button>
-        <button class="tab-btn" data-dtab="selfcheck">🩺 Моє сканування і календар</button>
-        <button class="tab-btn" data-dtab="audio">🎧 Аудіорелакс</button>
-        <button class="tab-btn" data-dtab="clinics">🏥 Заклади</button>
-        <button class="tab-btn" data-dtab="progress">🏆 Прогрес і нагороди</button>
-        <button class="tab-btn" data-dtab="profile">⚙️ Профіль, мови та дані</button>
-      </div>
-
-      <div id="dtab-patients" class="mt-16">
-        <div class="grid-2">
-          <div class="card">
-            <strong>Підключити пацієнта за кодом</strong>
-            <div class="row mt-12">
-              <input id="patientCodeInput" placeholder="CV-XXXX-XXXX" style="flex:1; text-transform:uppercase;" />
-              <button class="primary" id="btnAddPatientCode">Додати</button>
-            </div>
-            <div id="patientsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-
-          <div class="card">
-            <strong>Клінічна рекомендація пацієнту</strong>
-            <div class="row mt-12"><select id="targetPatientSelect"></select></div>
-            <div class="row mt-12">
-              <button type="button" class="tpl-btn" data-tpl="Повторіть 30-с сканування у стані спокою після 5 хв відпочинку.">Шаблон: повторний скан</button>
-              <button type="button" class="tpl-btn" data-tpl="Контроль водного балансу, сну та м'якої розминки шиї/плечей.">Шаблон: гідратація і пауза</button>
-              <button type="button" class="tpl-btn" data-tpl="Рекомендую очний прийом та базову кардіо/УЗД-діагностику.">Шаблон: очний огляд</button>
-            </div>
-            <textarea id="docNoteInput" rows="3" class="mt-12" placeholder="Написати рекомендацію або запит на дообстеження..."></textarea>
-            <button class="primary mt-12" id="btnSendDocNote">Надіслати пацієнту</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="dtab-alerts" class="mt-16" style="display:none;">
-        <div class="card">
-          <div class="row" style="justify-content:space-between;">
-            <strong>Вхідні алерти, запити та повідомлення</strong>
-            <select id="alertFilter" style="width:auto;">
-              <option value="all">Усі події</option>
-              <option value="alert">Лише критичні алерти</option>
-            </select>
-          </div>
-          <div id="alertsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
-        </div>
-      </div>
-
-      <div id="dtab-selfcheck" class="mt-16" style="display:none;">
-        <div class="disclaimer">
-          <strong>Окремий контур самоконтролю:</strong> Власні сканування, звички, завдання та календар лікаря зберігаються в <code>capillaryvision_doctor_self_v1</code> і не змішуються з картками пацієнтів.
-        </div>
-
-        <div class="grid-2 mt-16">
-          <div class="card">
-            <strong>30-секундне сканування (особисте)</strong>
-            <div class="mt-12">
-              <label class="row" style="cursor:pointer;"><input type="checkbox" id="selfChkLens" style="width:auto;" /><span>1. Макролінза та підсвітка зафіксовані</span></label>
-              <label class="row mt-12" style="cursor:pointer;"><input type="checkbox" id="selfChkFinger" style="width:auto;" /><span>2. Палець стабільно у фокусі</span></label>
-            </div>
-            <div class="mt-12">
-              <div class="row" style="justify-content:space-between; font-size:0.86rem;">
-                <span id="selfScanPhase">Готово</span>
-                <span id="selfScanTimer">0 / 30 с</span>
-              </div>
-              <div class="progress-bar mt-12"><div class="progress-fill" id="selfScanBar"></div></div>
-            </div>
-            <div class="row mt-12">
-              <button class="primary" id="btnSelfStartScan" disabled>Старт 30-с аналізу</button>
-              <button id="btnSelfSimScan">Тест-результат</button>
-            </div>
-            <div id="selfScanLast" class="muted mt-12"></div>
-
-            <div class="mt-16">
-              <strong>Як ви почуваєтеся зараз?</strong>
-              <div class="row mt-12" id="docMoodRow">
-                <button type="button" class="mood-btn" data-mood="Спокійно">😌<span>Спокійно</span></button>
-                <button type="button" class="mood-btn" data-mood="Енергійно">⚡<span>Енергійно</span></button>
-                <button type="button" class="mood-btn" data-mood="Напружено">🌪️<span>Напружено</span></button>
-                <button type="button" class="mood-btn" data-mood="Втома після зміни">🌧️<span>Втома</span></button>
+      <section class="panel" id="docWorkspace">
+        <div class="row" style="justify-content:space-between;">
+          <div class="doc-brand">
+            <div class="avatar avatar-lg" id="wsAvatar">MD</div>
+            <div>
+              <h2 style="margin:0;" id="wsDocTitle">Панель лікаря</h2>
+              <div class="muted" id="docMetaText"></div>
+              <div class="row mt-12">
+                <span class="pill ok">Пілотний профіль активний</span>
+                <span class="pill" id="wsExpBadge">Стаж: —</span>
               </div>
             </div>
           </div>
+          <div class="row">
+            <button id="btnExportDocPdf">PDF-картка</button>
+            <button id="btnDocPollNow">Оновити канал</button>
+            <button class="danger" id="btnDocLogout">Вийти</button>
+          </div>
+        </div>
 
-          <div class="card">
-            <strong>Когнітивна пауза (Міні-Судоку 4×4 та Ритм)</strong>
-            <div class="sudoku-grid" id="docSudokuBoard"></div>
-            <div class="row">
-              <button class="primary" id="btnCheckDocSudoku">Перевірити</button>
-              <button id="btnResetDocSudoku">Очистити</button>
+        <div class="grid-3 mt-16">
+          <div class="card"><div class="muted">ПІДКЛЮЧЕНІ КОДИ</div><div id="statPatients" style="font-size:1.5rem; font-weight:800;">0</div></div>
+          <div class="card"><div class="muted">АЛЕРТИ ТА ЗВІТИ</div><div id="statAlerts" style="font-size:1.5rem; font-weight:800;">0</div></div>
+          <div class="card"><div class="muted">МОЇ САМО-СКАНИ</div><div id="statSelfScans" style="font-size:1.5rem; font-weight:800;">0</div></div>
+        </div>
+
+        <div id="dtab-patients" class="mt-16">
+          <div class="grid-2">
+            <div class="card">
+              <strong>Підключити пацієнта за кодом</strong>
+              <div class="row mt-12">
+                <input id="patientCodeInput" placeholder="CV-XXXX-XXXX" style="flex:1; text-transform:uppercase;" />
+                <button class="primary" id="btnAddPatientCode">Додати</button>
+              </div>
+              <div id="patientsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
-            <div id="docSudokuFb" class="muted mt-12"></div>
 
-            <div class="row mt-16">
-              <div class="rhythm-orb" id="docRhythmOrb">♪</div>
-              <div>
-                <div id="docRhythmScore" style="font-weight:700;">Влучень: 0 / 8</div>
-                <div class="row mt-12">
-                  <button id="btnDocStartRhythm">Старт ритму</button>
-                  <button class="primary" id="btnDocTapRhythm" disabled>У ритм!</button>
+            <div class="card">
+              <strong>Клінічна рекомендація пацієнту</strong>
+              <div class="row mt-12"><select id="targetPatientSelect"></select></div>
+              <div class="row mt-12">
+                <button type="button" class="tpl-btn" data-tpl="Повторіть 30-с сканування у стані спокою після 5 хв відпочинку.">Шаблон: повторний скан</button>
+                <button type="button" class="tpl-btn" data-tpl="Контроль водного балансу, сну та м'якої розминки шиї/плечей.">Шаблон: гідратація і пауза</button>
+                <button type="button" class="tpl-btn" data-tpl="Рекомендую очний прийом та базову кардіо/УЗД-діагностику.">Шаблон: очний огляд</button>
+              </div>
+              <textarea id="docNoteInput" rows="3" class="mt-12" placeholder="Написати рекомендацію або запит на дообстеження..."></textarea>
+              <button class="primary mt-12" id="btnSendDocNote">Надіслати пацієнту</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dtab-alerts" class="mt-16" style="display:none;">
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <strong>Вхідні алерти, запити та повідомлення</strong>
+              <select id="alertFilter" style="width:auto;">
+                <option value="all">Усі події</option>
+                <option value="alert">Лише критичні алерти</option>
+              </select>
+            </div>
+            <div id="alertsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
+        <div id="dtab-selfcheck" class="mt-16" style="display:none;">
+          <div class="disclaimer">
+            <strong>Окремий контур самоконтролю:</strong> Власні сканування, звички, завдання та календар лікаря зберігаються в <code>capillaryvision_doctor_self_v1</code> і не змішуються з картками пацієнтів.
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <strong>30-секундне сканування з камерою (особисте)</strong>
+              <div class="cam-box mt-12">
+                <div id="docCamPlaceholder" style="text-align:center;">
+                  <div style="font-weight:700;">10X MACRO КАМЕРА ЛІКАРЯ</div>
+                  <div class="muted mt-12">Увімкніть камеру або використайте тест-результат.</div>
+                </div>
+                <video id="docVideoFeed" autoplay playsinline muted style="display:none;"></video>
+              </div>
+
+              <div class="mt-12">
+                <label class="row" style="cursor:pointer;"><input type="checkbox" id="selfChkLens" style="width:auto;" /><span>1. Макролінза та підсвітка зафіксовані</span></label>
+                <label class="row mt-12" style="cursor:pointer;"><input type="checkbox" id="selfChkFinger" style="width:auto;" /><span>2. Палець стабільно у фокусі</span></label>
+              </div>
+              <div class="mt-12">
+                <div class="row" style="justify-content:space-between; font-size:0.86rem;">
+                  <span id="selfScanPhase">Готово</span>
+                  <span id="selfScanTimer">0 / 30 с</span>
+                </div>
+                <div class="progress-bar mt-12"><div class="progress-fill" id="selfScanBar"></div></div>
+              </div>
+              <div class="row mt-12">
+                <button id="btnDocToggleCam">Увімкнути камеру</button>
+                <button id="btnDocSwitchCam">Перемкнути камеру</button>
+                <button class="primary" id="btnSelfStartScan" disabled>Старт 30-с аналізу</button>
+                <button id="btnSelfSimScan">Тест-результат</button>
+              </div>
+              <div id="selfScanLast" class="muted mt-12"></div>
+
+              <div class="mt-16">
+                <strong>Як ви почуваєтеся зараз?</strong>
+                <div class="row mt-12" id="docMoodRow">
+                  <button type="button" class="mood-btn" data-mood="Спокійно"><span>Спокійно</span></button>
+                  <button type="button" class="mood-btn" data-mood="Енергійно"><span>Енергійно</span></button>
+                  <button type="button" class="mood-btn" data-mood="Напружено"><span>Напружено</span></button>
+                  <button type="button" class="mood-btn" data-mood="Втома після зміни"><span>Втома</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <strong>Когнітивна пауза (Міні-Судоку 4×4 та Ритм)</strong>
+              <div class="sudoku-grid" id="docSudokuBoard"></div>
+              <div class="row">
+                <button class="primary" id="btnCheckDocSudoku">Перевірити</button>
+                <button id="btnResetDocSudoku">Очистити</button>
+              </div>
+              <div id="docSudokuFb" class="muted mt-12"></div>
+
+              <div class="row mt-16">
+                <div class="rhythm-orb" id="docRhythmOrb">♪</div>
+                <div>
+                  <div id="docRhythmScore" style="font-weight:700;">Влучень: 0 / 8</div>
+                  <div class="row mt-12">
+                    <button id="btnDocStartRhythm">Старт ритму</button>
+                    <button class="primary" id="btnDocTapRhythm" disabled>У ритм!</button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="grid-2 mt-16">
-          <div class="card">
-            <strong>Звички відновлення лікаря</strong>
-            <div class="row mt-12">
-              <input id="selfHabitInput" placeholder="Наприклад: Пауза після чергування" style="flex:1;" />
-              <button class="primary" id="btnAddSelfHabit">+</button>
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <strong>Звички відновлення лікаря</strong>
+              <div class="row mt-12">
+                <input id="selfHabitInput" placeholder="Наприклад: Пауза після чергування" style="flex:1;" />
+                <button class="primary" id="btnAddSelfHabit">+</button>
+              </div>
+              <div id="selfHabitsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
-            <div id="selfHabitsList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
 
-          <div class="card">
-            <strong>Щоденні завдання лікаря</strong>
-            <div class="row mt-12">
-              <input id="selfTaskInput" placeholder="Додати завдання..." style="flex:1;" />
-              <button class="primary" id="btnAddSelfTask">+</button>
-            </div>
-            <div id="selfTasksList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-        </div>
-
-        <div class="card mt-16">
-          <div class="row" style="justify-content:space-between;">
-            <strong>Календар самоконтролю лікаря</strong>
-            <div class="row">
-              <button id="btnSelfPrevMonth">←</button>
-              <strong id="selfCalTitle"></strong>
-              <button id="btnSelfNextMonth">→</button>
+            <div class="card">
+              <strong>Щоденні завдання лікаря</strong>
+              <div class="row mt-12">
+                <input id="selfTaskInput" placeholder="Додати завдання..." style="flex:1;" />
+                <button class="primary" id="btnAddSelfTask">+</button>
+              </div>
+              <div id="selfTasksList" class="mt-12" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
           </div>
-          <div class="cal-grid" id="selfCalGrid"></div>
-          <div id="selfCalDetails" class="muted mt-12">Оберіть день, щоб переглянути записи.</div>
-        </div>
-      </div>
 
-      <div id="dtab-audio" class="mt-16" style="display:none;">
-        <div class="card">
-          <strong>Таймер релаксації</strong>
-          <div class="row mt-12">
-            <select id="docRelaxMins" style="width:auto;">
-              <option value="1">1 хв</option>
-              <option value="3">3 хв</option>
-              <option value="5" selected>5 хв</option>
-              <option value="10">10 хв</option>
-            </select>
-            <button class="primary" id="btnDocStartTimer">Старт</button>
-            <button id="btnDocStopAudio">Зупинити все</button>
-            <span class="pill" id="docTimerDisp">Таймер: вимкнено</span>
-          </div>
-        </div>
-        <div class="grid-2 mt-16">
-          <div class="card">
-            <strong>Генератор частот</strong>
-            <div class="row mt-12">
-              <select id="docFreqSelect" style="width:auto;"><option value="432">432 Гц</option><option value="528">528 Гц</option><option value="174">174 Гц</option></select>
-              <button class="primary" id="btnDocToggleTone">Увімкнути частоту</button>
-            </div>
-            <label class="mt-12" style="display:block;">Гучність: <span id="docToneVolLbl">25%</span><input type="range" id="docToneVol" min="0" max="100" value="25" /></label>
-          </div>
-          <div class="card">
-            <strong>Звуки природи та файл</strong>
-            <div class="row mt-12">
-              <select id="docNatureSelect" style="width:auto;"><option value="rain">М'який дощ</option><option value="waves">Морські хвилі</option><option value="wind">Тихий вітер</option></select>
-              <button class="primary" id="btnDocToggleNature">Увімкнути природу</button>
-            </div>
-            <input type="file" id="docAudioFile" accept=".mp3,.wav,audio/*" class="mt-12" />
-            <audio id="docAudioPlayer" controls style="width:100%; margin-top:8px; display:none;"></audio>
-          </div>
-        </div>
-      </div>
-
-      <div id="dtab-clinics" class="mt-16" style="display:none;">
-        <div class="card">
-          <div class="row" style="justify-content:space-between;">
-            <strong>Довідник закладів та центрів</strong>
-            <select id="docClinicCity" style="width:auto;">
-              <option value="all">Усі міста</option>
-              <option value="Харків">Харків</option>
-              <option value="Київ">Київ</option>
-              <option value="Львів">Львів</option>
-              <option value="Дніпро">Дніпро</option>
-              <option value="Одеса">Одеса</option>
-            </select>
-          </div>
-          <div id="docClinicsList" class="grid-2 mt-12"></div>
-        </div>
-      </div>
-
-      <div id="dtab-progress" class="mt-16" style="display:none;">
-        <div class="grid-3">
-          <div class="card"><div class="muted">ЗБЕРЕЖЕНО ПАПЕРУ</div><div id="docEcoPaper" style="font-size:1.5rem; font-weight:800;">0 арк.</div></div>
-          <div class="card"><div class="muted">ЗМЕНШЕННЯ CO₂</div><div id="docEcoCo2" style="font-size:1.5rem; font-weight:800;">0.00 кг</div></div>
-          <div class="card"><div class="muted">САМО-СКАНУВАНЬ</div><div id="docEcoScans" style="font-size:1.5rem; font-weight:800;">0</div></div>
-        </div>
-        <div id="docBadgesGrid" class="grid-3 mt-16"></div>
-      </div>
-
-      <div id="dtab-profile" class="mt-16" style="display:none;">
-        <div class="grid-2">
-          <div class="card">
-            <strong>Візитка та фото лікаря</strong>
-            <div class="photo-box mt-12">
-              <div class="avatar avatar-lg" id="editAvatarPreview">🩺</div>
-              <div>
-                <label class="btn" style="cursor:pointer;">
-                  📷 Змінити фото
-                  <input type="file" id="editPhotoInput" accept="image/*" style="display:none;" />
-                </label>
-                <button type="button" class="danger mt-12" id="btnRemoveEditPhoto" style="display:none;">Прибрати фото</button>
+          <div class="card mt-16">
+            <div class="row" style="justify-content:space-between;">
+              <strong>Календар самоконтролю лікаря</strong>
+              <div class="row">
+                <button id="btnSelfPrevMonth">←</button>
+                <strong id="selfCalTitle"></strong>
+                <button id="btnSelfNextMonth">→</button>
               </div>
             </div>
-            <input id="editDocName" class="mt-12" placeholder="ПІБ лікаря" />
-            <input id="editDocClinic" class="mt-12" placeholder="Заклад / клініка" />
-            <input id="editDocSchedule" class="mt-12" placeholder="Графік прийому" />
-            <textarea id="editDocBio" rows="2" class="mt-12" placeholder="Привітання для пацієнтів"></textarea>
-            <button class="primary mt-12" id="btnSaveDocProfile">Зберегти картку</button>
+            <div class="cal-grid" id="selfCalGrid"></div>
+            <div id="selfCalDetails" class="muted mt-12">Оберіть день, щоб переглянути записи.</div>
           </div>
+        </div>
 
+        <div id="dtab-audio" class="mt-16" style="display:none;">
           <div class="card">
-            <strong>Мова, тема, голос та дані</strong>
-            <label class="muted mt-12" style="display:block;">Тема оформлення
-              <select id="docThemeSelect" class="mt-12">
-                <option value="burgundy">Бордова (CapillaryVision Pulse)</option>
-                <option value="navy">Dark Navy</option>
-                <option value="light">Світла денна</option>
+            <strong>Таймер релаксації</strong>
+            <div class="row mt-12">
+              <select id="docRelaxMins" style="width:auto;">
+                <option value="1">1 хв</option>
+                <option value="3">3 хв</option>
+                <option value="5" selected>5 хв</option>
+                <option value="10">10 хв</option>
               </select>
-            </label>
-            <label class="muted mt-12" style="display:block;">Мова кабінету
-              <select id="docLangSelect" class="mt-12">
-                <option value="uk">Українська (UA)</option>
-                <option value="en">English (EN)</option>
-                <option value="ru">Русский (RU)</option>
-                <option value="de">Deutsch (DE)</option>
-                <option value="fr">Français (FR)</option>
-                <option value="pl">Polski (PL)</option>
-              </select>
-            </label>
-            <div class="mt-12">
-              <div class="muted">Персональний код прийому</div>
-              <div class="code-badge" id="wsDocCodeBadge"></div>
+              <button class="primary" id="btnDocStartTimer">Старт</button>
+              <button id="btnDocStopAudio">Зупинити все</button>
+              <span class="pill" id="docTimerDisp">Таймер: вимкнено</span>
             </div>
-            <div class="row mt-16">
-              <button id="btnExportDocJson">Експорт JSON</button>
-              <label class="btn" style="cursor:pointer;">Імпорт JSON<input type="file" id="importDocJsonInput" accept="application/json" style="display:none;" /></label>
-              <button class="danger" id="btnResetDocAll">Очистити дані лікаря</button>
+          </div>
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <strong>Генератор частот</strong>
+              <div class="row mt-12">
+                <select id="docFreqSelect" style="width:auto;"><option value="432">432 Гц</option><option value="528">528 Гц</option><option value="174">174 Гц</option></select>
+                <button class="primary" id="btnDocToggleTone">Увімкнути частоту</button>
+              </div>
+              <label class="mt-12" style="display:block;">Гучність: <span id="docToneVolLbl">25%</span><input type="range" id="docToneVol" min="0" max="100" value="25" /></label>
+            </div>
+            <div class="card">
+              <strong>Звуки природи та файл</strong>
+              <div class="row mt-12">
+                <select id="docNatureSelect" style="width:auto;"><option value="rain">М'який дощ</option><option value="waves">Морські хвилі</option><option value="wind">Тихий вітер</option></select>
+                <button class="primary" id="btnDocToggleNature">Увімкнути природу</button>
+              </div>
+              <input type="file" id="docAudioFile" accept=".mp3,.wav,audio/*" class="mt-12" />
+              <audio id="docAudioPlayer" controls style="width:100%; margin-top:8px; display:none;"></audio>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+
+        <div id="dtab-clinics" class="mt-16" style="display:none;">
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <strong>Довідник закладів та центрів</strong>
+              <select id="docClinicCity" style="width:auto;">
+                <option value="all">Усі міста</option>
+                <option value="Харків">Харків</option>
+                <option value="Київ">Київ</option>
+                <option value="Львів">Львів</option>
+                <option value="Дніпро">Дніпро</option>
+                <option value="Одеса">Одеса</option>
+              </select>
+            </div>
+            <div id="docClinicsList" class="grid-2 mt-12"></div>
+          </div>
+        </div>
+
+        <div id="dtab-progress" class="mt-16" style="display:none;">
+          <div class="grid-3">
+            <div class="card"><div class="muted">ЗБЕРЕЖЕНО ПАПЕРУ</div><div id="docEcoPaper" style="font-size:1.5rem; font-weight:800;">0 арк.</div></div>
+            <div class="card"><div class="muted">ЗМЕНШЕННЯ CO₂</div><div id="docEcoCo2" style="font-size:1.5rem; font-weight:800;">0.00 кг</div></div>
+            <div class="card"><div class="muted">САМО-СКАНУВАНЬ</div><div id="docEcoScans" style="font-size:1.5rem; font-weight:800;">0</div></div>
+          </div>
+          <div id="docBadgesGrid" class="grid-3 mt-16"></div>
+        </div>
+
+        <div id="dtab-profile" class="mt-16" style="display:none;">
+          <div class="grid-2">
+            <div class="card">
+              <strong>Візитка та фото лікаря</strong>
+              <div class="photo-box mt-12">
+                <div class="avatar avatar-lg" id="editAvatarPreview">MD</div>
+                <div>
+                  <label class="btn" style="cursor:pointer;">
+                    Змінити фото
+                    <input type="file" id="editPhotoInput" accept="image/*" style="display:none;" />
+                  </label>
+                  <button type="button" class="danger mt-12" id="btnRemoveEditPhoto" style="display:none;">Прибрати фото</button>
+                </div>
+              </div>
+              <input id="editDocName" class="mt-12" placeholder="ПІБ лікаря" />
+              <input id="editDocClinic" class="mt-12" placeholder="Заклад / клініка" />
+              <input id="editDocSchedule" class="mt-12" placeholder="Графік прийому" />
+              <textarea id="editDocBio" rows="2" class="mt-12" placeholder="Привітання для пацієнтів"></textarea>
+              <button class="primary mt-12" id="btnSaveDocProfile">Зберегти картку</button>
+            </div>
+
+            <div class="card">
+              <strong>Мова, тема, голос та дані</strong>
+              <label class="muted mt-12" style="display:block;">Тема оформлення
+                <select id="docThemeSelect" class="mt-12">
+                  <option value="burgundy">Бордова (CapillaryVision Pulse)</option>
+                  <option value="navy">Dark Navy</option>
+                  <option value="light">Світла денна</option>
+                </select>
+              </label>
+              <label class="muted mt-12" style="display:block;">Мова кабінету
+                <select id="docLangSelect" class="mt-12">
+                  <option value="uk">Українська (UA)</option>
+                  <option value="en">English (EN)</option>
+                  <option value="ru">Русский (RU)</option>
+                  <option value="de">Deutsch (DE)</option>
+                  <option value="fr">Français (FR)</option>
+                  <option value="pl">Polski (PL)</option>
+                </select>
+              </label>
+              <div class="mt-12">
+                <div class="muted">Персональний код прийому</div>
+                <div class="code-badge" id="wsDocCodeBadge"></div>
+              </div>
+              <div class="row mt-16">
+                <button id="btnExportDocJson">Експорт JSON</button>
+                <label class="btn" style="cursor:pointer;">Імпорт JSON<input type="file" id="importDocJsonInput" accept="application/json" style="display:none;" /></label>
+                <button class="danger" id="btnResetDocAll">Очистити дані лікаря</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <div class="toast" id="docToast" role="status" aria-live="polite"></div>
@@ -627,12 +710,12 @@
     const PREFIX = "capillaryvision-pulse-v1-";
 
     const DOC_I18N = {
-      uk: { top: "CapillaryVision Pulse · Кабінет лікаря", back: "← Вибір простору", voiceOn: "🔊 Голос: УВІМК", voiceOff: "🔇 Голос: ВИМК" },
-      en: { top: "CapillaryVision Pulse · Doctor Portal", back: "← Role Select", voiceOn: "🔊 Voice: ON", voiceOff: "🔇 Voice: OFF" },
-      ru: { top: "CapillaryVision Pulse · Кабинет врача", back: "← Выбор роли", voiceOn: "🔊 Голос: ВКЛ", voiceOff: "🔇 Голос: ВЫКЛ" },
-      de: { top: "CapillaryVision Pulse · Arztportal", back: "← Auswahl", voiceOn: "🔊 Stimme: AN", voiceOff: "🔇 Stimme: AUS" },
-      fr: { top: "CapillaryVision Pulse · Espace médecin", back: "← Choix", voiceOn: "🔊 Voix : ON", voiceOff: "🔇 Voix : OFF" },
-      pl: { top: "CapillaryVision Pulse · Gabinet lekarza", back: "← Wybór", voiceOn: "🔊 Głos: WŁ", voiceOff: "🔇 Głos: WYŁ" }
+      uk: { top: "CapillaryVision Pulse · Кабінет лікаря", back: "← Вибір простору", voiceOn: "Голос: УВІМК", voiceOff: "Голос: ВИМК" },
+      en: { top: "CapillaryVision Pulse · Doctor Portal", back: "← Role Select", voiceOn: "Voice: ON", voiceOff: "Voice: OFF" },
+      ru: { top: "CapillaryVision Pulse · Кабинет врача", back: "← Выбор роли", voiceOn: "Голос: ВКЛ", voiceOff: "Голос: ВЫКЛ" },
+      de: { top: "CapillaryVision Pulse · Arztportal", back: "← Auswahl", voiceOn: "Stimme: AN", voiceOff: "Stimme: AUS" },
+      fr: { top: "CapillaryVision Pulse · Espace médecin", back: "← Choix", voiceOn: "Voix : ON", voiceOff: "Voix : OFF" },
+      pl: { top: "CapillaryVision Pulse · Gabinet lekarza", back: "← Wybór", voiceOn: "Głos: WŁ", voiceOff: "Głos: WYŁ" }
     };
 
     const DOC_CLINICS = [
@@ -651,6 +734,7 @@
     let pollTimer = null, selfScanTimer = null, docRelaxTimer = null, docRhythmTimer = null;
     let docRhythmBeats = 0, docRhythmHits = 0, docRhythmCanTap = false;
     let audioCtx = null, toneOsc = null, toneGain = null, natureSrc = null;
+    let docCamStream = null, docFacingMode = "environment";
     let sinceTs = Math.floor(Date.now() / 1000) - 600;
     let seen = new Set();
 
@@ -703,8 +787,48 @@
       clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 3200);
     }
 
+    function stopDocCamera() {
+      if (docCamStream) {
+        docCamStream.getTracks().forEach(tr => tr.stop());
+        docCamStream = null;
+      }
+      const v = document.getElementById("docVideoFeed");
+      const p = document.getElementById("docCamPlaceholder");
+      if (v) { v.srcObject = null; v.style.display = "none"; }
+      if (p) p.style.display = "block";
+      document.getElementById("btnDocToggleCam").textContent = "Увімкнути камеру";
+    }
+
+    async function toggleDocCamera(switchFacing = false) {
+      const v = document.getElementById("docVideoFeed");
+      const p = document.getElementById("docCamPlaceholder");
+      if (docCamStream && !switchFacing) {
+        stopDocCamera();
+        showToast("Камеру вимкнено.");
+        return;
+      }
+      if (switchFacing) {
+        docFacingMode = docFacingMode === "environment" ? "user" : "environment";
+        stopDocCamera();
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Камера недоступна в цьому браузері — використайте тест-результат.");
+        return;
+      }
+      try {
+        docCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: docFacingMode }, audio: false });
+        v.srcObject = docCamStream;
+        v.style.display = "block";
+        p.style.display = "none";
+        document.getElementById("btnDocToggleCam").textContent = "Вимкнути камеру";
+        showToast(docFacingMode === "environment" ? "Увімкнено тильну камеру." : "Увімкнено фронтальну камеру.");
+      } catch {
+        showToast("Не вдалося відкрити камеру (перевірте дозвіл або використайте тест-результат).");
+      }
+    }
+
     function applyAvatars() {
-      const html = docState.photoDataUrl ? `<img src="${docState.photoDataUrl}" alt="Фото лікаря" />` : "🩺";
+      const html = docState.photoDataUrl ? `<img src="${docState.photoDataUrl}" alt="Фото лікаря" />` : "MD";
       ["headerAvatar", "authAvatarPreview", "wsAvatar", "editAvatarPreview"].forEach(id => {
         const el = document.getElementById(id); if (el) el.innerHTML = html;
       });
@@ -788,7 +912,7 @@
       const tList = document.getElementById("selfTasksList"); tList.innerHTML = "";
       selfState.tasks.forEach((t, idx) => {
         const div = document.createElement("div"); div.className = "card row"; div.style.justifyContent = "space-between";
-        div.innerHTML = `<label class="row" style="cursor:pointer; flex:1;"><input type="checkbox" ${t.done ? "checked" : ""} style="width:auto;" /><span style="${t.done ? "text-decoration:line-through;opacity:.7" : ""}">${esc(t.title)}</span></label><button class="danger" style="padding:4px 9px;">✕</button>`;
+        div.innerHTML = `<label class="row" style="cursor:pointer; flex:1;"><input type="checkbox" ${t.done ? "checked" : ""} style="width:auto;" /><span style="${t.done ? "text-decoration:line-through;opacity:.7" : ""}">${esc(t.title)}</span></label><button class="danger" style="padding:4px 9px;">×</button>`;
         div.querySelector("input").onchange = e => { t.done = e.target.checked; saveSelf(); renderSelfCheck(); };
         div.querySelector("button").onclick = () => { selfState.tasks.splice(idx, 1); saveSelf(); renderSelfCheck(); };
         tList.appendChild(div);
@@ -817,14 +941,14 @@
       document.getElementById("docEcoScans").textContent = String(cnt);
       document.getElementById("docEcoPaper").textContent = `${cnt * 2} арк.`;
       document.getElementById("docEcoCo2").textContent = `${(cnt * 0.08).toFixed(2)} кг`;
-      document.getElementById("docStreakPill").textContent = `🔥 Серія: ${cnt ? 1 : 0} дн.`;
+      document.getElementById("docStreakPill").textContent = `Серія: ${cnt ? 1 : 0} дн.`;
 
       const badges = [
-        { e: "🩺", t: "Перший само-скан", ok: cnt >= 1 },
-        { e: "👥", t: "Клінічний зв'язок", ok: docState.patients.length >= 1 },
-        { e: "🌱", t: "Еко-практика", ok: cnt >= 3 }
+        { t: "Перший само-скан", ok: cnt >= 1 },
+        { t: "Клінічний зв'язок", ok: docState.patients.length >= 1 },
+        { t: "Еко-практика", ok: cnt >= 3 }
       ];
-      document.getElementById("docBadgesGrid").innerHTML = badges.map(b => `<div class="card badge ${b.ok ? "" : "locked"}"><div style="font-size:1.4rem;">${b.e}</div><strong class="mt-12" style="display:block;">${b.t}</strong><div class="mt-12"><span class="pill">${b.ok ? "✅ Відкрито" : "🔒 Заблоковано"}</span></div></div>`).join("");
+      document.getElementById("docBadgesGrid").innerHTML = badges.map(b => `<div class="card badge ${b.ok ? "" : "locked"}"><strong>${b.t}</strong><div class="mt-12"><span class="pill">${b.ok ? "Відкрито" : "Заблоковано"}</span></div></div>`).join("");
     }
 
     function renderDoc() {
@@ -832,7 +956,7 @@
       document.getElementById("docCodeBadge").textContent = docState.code;
       document.getElementById("wsDocCodeBadge").textContent = docState.code;
       document.getElementById("docAuthPanel").style.display = docState.loggedIn ? "none" : "block";
-      document.getElementById("docWorkspace").style.display = docState.loggedIn ? "block" : "none";
+      document.getElementById("docLayout").style.display = docState.loggedIn ? "grid" : "none";
       if (!docState.loggedIn) return;
 
       document.getElementById("wsDocTitle").textContent = docState.name || "Панель лікаря";
@@ -891,6 +1015,12 @@
       document.getElementById("docTimerDisp").textContent = "Таймер: вимкнено";
     }
 
+    document.getElementById("btnDocToggleMenu").onclick = () => {
+      const layout = document.getElementById("docLayout");
+      const collapsed = layout.classList.toggle("menu-collapsed");
+      document.getElementById("btnDocToggleMenu").setAttribute("aria-expanded", String(!collapsed));
+    };
+
     document.getElementById("authPhotoInput").onchange = e => handlePhotoFile(e.target.files[0]);
     document.getElementById("editPhotoInput").onchange = e => handlePhotoFile(e.target.files[0]);
     document.getElementById("btnRemoveAuthPhoto").onclick = document.getElementById("btnRemoveEditPhoto").onclick = () => { docState.photoDataUrl = ""; saveDoc(); applyAvatars(); showToast("Фото видалено."); };
@@ -903,13 +1033,14 @@
       docState.schedule = document.getElementById("docSchedule").value.trim(); docState.bio = document.getElementById("docBio").value.trim();
       saveDoc(); renderDoc(); clearInterval(pollTimer); pollInbox(); pollTimer = setInterval(pollInbox, 4000);
     };
-    document.getElementById("btnDocLogout").onclick = () => { docState.loggedIn = false; saveDoc(); clearInterval(pollTimer); renderDoc(); };
+    document.getElementById("btnDocLogout").onclick = () => { stopDocCamera(); docState.loggedIn = false; saveDoc(); clearInterval(pollTimer); renderDoc(); };
 
-    document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".side-nav-btn").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll(".side-nav-btn").forEach(b => b.classList.toggle("active", b === btn));
       ["patients", "alerts", "selfcheck", "audio", "clinics", "progress", "profile"].forEach(k => {
         document.getElementById("dtab-" + k).style.display = k === btn.dataset.dtab ? "block" : "none";
       });
+      if (btn.dataset.dtab !== "selfcheck") stopDocCamera();
     });
 
     document.querySelectorAll(".tpl-btn").forEach(btn => btn.onclick = () => { document.getElementById("docNoteInput").value = btn.dataset.tpl; });
@@ -949,6 +1080,9 @@
       w.document.close();
     };
 
+    document.getElementById("btnDocToggleCam").onclick = () => toggleDocCamera(false);
+    document.getElementById("btnDocSwitchCam").onclick = () => toggleDocCamera(true);
+
     document.getElementById("selfChkLens").onchange = document.getElementById("selfChkFinger").onchange = () => {
       document.getElementById("btnSelfStartScan").disabled = !(document.getElementById("selfChkLens").checked && document.getElementById("selfChkFinger").checked);
     };
@@ -969,7 +1103,7 @@
       document.querySelectorAll("#docSudokuBoard .sudoku-cell").forEach(inp => {
         if (Number(inp.value) !== DOC_SUDOKU.sol[Number(inp.dataset.r)][Number(inp.dataset.c)]) ok = false;
       });
-      document.getElementById("docSudokuFb").textContent = ok ? "✅ Розв'язано правильно!" : "Перевірте клітинки 1–4.";
+      document.getElementById("docSudokuFb").textContent = ok ? "Розв'язано правильно." : "Перевірте клітинки 1–4.";
     };
     document.getElementById("btnResetDocSudoku").onclick = renderDocSudoku;
 
@@ -1037,6 +1171,7 @@
     };
     document.getElementById("btnResetDocAll").onclick = () => {
       if (!confirm("Очистити всі локальні дані кабінету лікаря?")) return;
+      stopDocCamera();
       localStorage.removeItem(DOC_KEY); localStorage.removeItem(SELF_KEY);
       docState = createDefaultDocState(); selfState = createDefaultSelfState();
       renderDoc(); showToast("Дані очищено.");
