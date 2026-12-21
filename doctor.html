@@ -368,7 +368,7 @@
   <div id="docAuthOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="docAuthTitle">
     <div class="modal-box">
       <h1 id="docAuthTitle" style="margin:0 0 8px; font-size:1.5rem;">CapillaryVision Pulse · Кабінет лікаря</h1>
-      <p class="muted" style="margin:0 0 14px;">Окремий простір фахівця. Додайте фото в іконку, заповніть картку лікаря та увійдіть у кабінет. Контакт: <code>capillaryvision@gmail.com</code>.</p>
+      <p class="muted" style="margin:0 0 14px;">Окремий простір фахівця. Додайте фото в іконку, заповніть картку лікаря та увійдіть у кабінет.</p>
 
       <div class="photo-box">
         <div class="avatar avatar-lg" id="authAvatarPreview">MD</div>
@@ -500,7 +500,7 @@
       </div>
 
       <div class="disclaimer" id="uiDisclaimerBar">
-        <strong>Медичне та велнес-застереження:</strong> Платформа створена для превентивного самоконтролю тонусу мікроциркуляції. Власні вимірювання лікаря зберігаються окремо від карток пацієнтів і не є остаточним діагнозом. Контакт: <code>capillaryvision@gmail.com</code>.
+        <strong>Медичне та велнес-застереження:</strong> Платформа створена для превентивного самоконтролю тонусу мікроциркуляції. Власні вимірювання лікаря зберігаються окремо від карток пацієнтів і не є остаточним діагнозом.
       </div>
 
       <!-- 0. ПАЦІЄНТИ ТА АЛЕРТИ -->
@@ -963,6 +963,14 @@
               <div class="code-badge mt-12" id="personalCodeDisplay"></div>
               <button class="ghost mt-12" id="btnCopyPersonalCode">Скопіювати код</button>
             </div>
+
+            <div class="card mt-12" style="background:var(--bg-panel);">
+              <strong>Звернення або побажання</strong>
+              <input id="docSupportContact" class="mt-12" value="capillaryvision@gmail.com" aria-label="Пошта для звернень" />
+              <textarea id="docSupportMessage" rows="2" class="mt-12" placeholder="Напишіть скаргу або побажання..."></textarea>
+              <button class="ghost mt-12" id="btnDocSendSupport">Надіслати звернення</button>
+            </div>
+
             <div class="row mt-16">
               <button class="primary" id="btnExportMedicalPdfSettings">Медичний PDF-звіт</button>
               <button class="ghost" id="btnExportJson">Експорт JSON</button>
@@ -1008,6 +1016,10 @@
       "Короткі перерви кожні 45–60 хвилин допомагають зняти статичне напруження плечей і кистей.",
       "Повільне дихання з подовженим видихом перемикає нервову систему у спокійніший режим."
     ];
+    const ODD_ROUNDS = [
+      { prompt: "Який елемент зайвий серед факторів відновлення?", options: ["Вода", "Дихальна пауза", "Сон", "Перевтома без сну"], oddIndex: 3, explain: "Перевтома виснажує організм." },
+      { prompt: "Що не належить до м'якого розвантаження?", options: ["Коротка прогулянка", "Звуки природи", "5-та чашка кави", "Розминка шиї"], oddIndex: 2, explain: "Надлишок кофеїну посилює напругу." }
+    ];
     const SUDOKU_LEVELS = [
       { puzzle: [[1,0,3,0],[0,4,0,2],[2,0,4,0],[0,3,0,1]], solution: [[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]] },
       { puzzle: [[0,2,0,4],[3,0,1,0],[0,4,0,2],[2,0,4,0]], solution: [[1,2,3,4],[3,4,1,2],[4,3,2,1],[2,1,4,3]] },
@@ -1051,6 +1063,7 @@
     })();
 
     let cameraStream = null, camFacing = "environment", scanInterval = null;
+    let rhythmTimer = null, rhythmBeatCount = 0, rhythmHits = 0, rhythmCanTap = false;
     let toneCtx = null, toneOsc = null, toneGain = null, natureSource = null, relaxCountdown = null;
     let deferredInstallPrompt = null, cloudPollTimer = null;
     let lastRelayTimestamp = Math.floor(Date.now() / 1000) - 600, seenRelayIds = new Set();
@@ -1059,10 +1072,7 @@
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     function nowStamp() { return new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
     function topicFor(code) { return CLOUD_TOPIC_PREFIX + String(code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, ""); }
-
-    function getSharedPatientAvatar() {
-      try { return localStorage.getItem(PATIENT_AVATAR_KEY) || ""; } catch { return ""; }
-    }
+    function getSharedPatientAvatar() { try { return localStorage.getItem(PATIENT_AVATAR_KEY) || ""; } catch { return ""; } }
 
     function speak(text) {
       if (!state.settings.voiceEnabled || !("speechSynthesis" in window) || !text) return;
@@ -1172,7 +1182,7 @@
     function buildMedicalPdfHtml() {
       const scans = state.self.scans || [], latest = scans[0] || null;
       const rows = scans.length ? scans.map((s, i) => `<tr><td>${scans.length - i}</td><td>${esc(s.timestamp)}</td><td>${s.tone}%</td><td>${s.bioAge} р.</td><td>${esc(s.spasm)}</td></tr>`).join("") : `<tr><td colspan="5">Скріншотів ще немає — первинний бланк.</td></tr>`;
-      return `<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>Медичний звіт</title><style>*,*::before,*::after{box-sizing:border-box}body{font-family:DejaVu Sans,Arial,sans-serif;padding:24px;color:#1f1418}h1{color:#881337;border-bottom:2px solid #881337}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #d1d5db;padding:8px}th{background:#4c0519;color:#fff}</style></head><body><h1>CapillaryVision Pulse — Медичний звіт</h1><p><strong>Лікар:</strong> ${esc(state.doctor.name)} (${esc(state.doctor.spec)}) · <strong>Код:</strong> ${esc(state.doctor.code)} · <strong>Контакт:</strong> ${SUPPORT_EMAIL}</p><p>${latest ? `Останній тонус: ${latest.tone}%, біо-вік: ${latest.bioAge} р.` : "Особисті вимірювання ще не проводилися."}</p><table><thead><tr><th>№</th><th>Дата</th><th>Тонус</th><th>Біо-вік</th><th>Спазм</th></tr></thead><tbody>${rows}</tbody><script>setTimeout(()=>window.print(),250)<\/script></body></html>`;
+      return `<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>Медичний звіт</title><style>*,*::before,*::after{box-sizing:border-box}body{font-family:DejaVu Sans,Arial,sans-serif;padding:24px;color:#1f1418}h1{color:#881337;border-bottom:2px solid #881337}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #d1d5db;padding:8px}th{background:#4c0519;color:#fff}</style></head><body><h1>CapillaryVision Pulse — Медичний звіт</h1><p><strong>Лікар:</strong> ${esc(state.doctor.name)} (${esc(state.doctor.spec)}) · <strong>Код:</strong> ${esc(state.doctor.code)}</p><p>${latest ? `Останній тонус: ${latest.tone}%, біо-вік: ${latest.bioAge} р.` : "Особисті вимірювання ще не проводилися."}</p><table><thead><tr><th>№</th><th>Дата</th><th>Тонус</th><th>Біо-вік</th><th>Спазм</th></tr></thead><tbody>${rows}</tbody><script>setTimeout(()=>window.print(),250)<\/script></body></html>`;
     }
 
     function exportMedicalPdf() {
@@ -1217,6 +1227,109 @@
       }
     }
 
+    function renderOddGame() {
+      const round = ODD_ROUNDS[state.oddIndexRound % ODD_ROUNDS.length];
+      document.getElementById("oddPromptText").textContent = round.prompt;
+      const row = document.getElementById("oddOptionsRow"), exp = document.getElementById("oddExplanationBox");
+      row.innerHTML = ""; exp.textContent = "";
+      round.options.forEach((label, idx) => {
+        const btn = document.createElement("button"); btn.className = "ghost"; btn.textContent = label;
+        btn.onclick = () => { exp.textContent = idx === round.oddIndex ? `Правильно: ${round.explain}` : `Спробуйте ще: ${round.explain}`; };
+        row.appendChild(btn);
+      });
+    }
+
+    function startRhythmGame() {
+      clearInterval(rhythmTimer); rhythmBeatCount = 0; rhythmHits = 0; rhythmCanTap = false;
+      document.getElementById("btnTapRhythm").disabled = false;
+      const orb = document.getElementById("rhythmOrb");
+      rhythmTimer = setInterval(() => {
+        rhythmBeatCount += 1; orb.classList.add("beat-active"); rhythmCanTap = true;
+        setTimeout(() => { orb.classList.remove("beat-active"); rhythmCanTap = false; }, 380);
+        if (rhythmBeatCount >= 8) {
+          clearInterval(rhythmTimer); rhythmTimer = null; document.getElementById("btnTapRhythm").disabled = true;
+          document.getElementById("rhythmStatusText").textContent = `Раунд завершено: ${rhythmHits} / 8.`;
+        }
+      }, 750);
+    }
+
+    function tapRhythmBeat() {
+      if (!rhythmCanTap) return; rhythmCanTap = false; rhythmHits += 1;
+      document.getElementById("rhythmScoreText").textContent = `Влучень: ${rhythmHits} / 8`;
+    }
+
+    function renderNotificationsInbox() {
+      const list = document.getElementById("notifInboxList");
+      if (!state.notifications.length) { list.innerHTML = `<div class="muted mt-12">Сповіщень поки немає.</div>`; return; }
+      list.innerHTML = state.notifications.slice(0, 12).map(n => `
+        <div class="notif-item-row">
+          <div><strong>${esc(n.title)}</strong> <span class="muted">(${esc(n.time || "")})</span><div class="muted">${esc(n.text)}</div></div>
+          <button class="primary" style="padding:6px 12px;font-size:0.82rem;" onclick="switchTab('${esc(n.targetTab || "patients")}')">Перейти</button>
+        </div>
+      `).join("");
+    }
+
+    function renderRewardsGrid() {
+      const grid = document.getElementById("rewardsGrid");
+      const count = (state.self.scans || []).length;
+      const sudokuDone = (state.sudokuSolvedLevels || []).length >= SUDOKU_LEVELS.length;
+      const badges = [
+        { emoji: "🩺", title: "Перший скан", desc: "1+ власне вимірювання", ok: count >= 1 },
+        { emoji: "🧩", title: "Судоку 4x4", desc: "Пройдено всі 3 рівні", ok: sudokuDone },
+        { emoji: "👥", title: "Клінічна база", desc: "Підключено пацієнта", ok: (state.patients || []).length >= 1 },
+        { emoji: "🚨", title: "Контроль алертів", desc: "Отримано подію/алерт", ok: (state.alerts || []).length >= 1 }
+      ];
+      grid.innerHTML = badges.map(b => `
+        <div class="card badge ${b.ok ? "" : "locked"}">
+          <div style="font-size:1.4rem;">${b.emoji}</div>
+          <strong class="mt-12" style="display:block;">${esc(b.title)}</strong>
+          <div class="muted mt-12">${esc(b.desc)}</div>
+          <div class="mt-12"><span class="pill">${b.ok ? "Відкрито" : "Заблоковано"}</span></div>
+        </div>
+      `).join("");
+      document.getElementById("superPrizeBox").innerHTML = `<strong>30-денний суперприз</strong><div class="muted mt-12">Прогрес: ${count ? 1 : 0} / 30 днів серії.</div>`;
+    }
+
+    function renderDoctorMessenger() {
+      const self = state.self;
+      const reqBox = document.getElementById("incomingRequestsBox");
+      const pending = (self.incomingRequests || []).filter(r => r.status === "pending");
+      reqBox.innerHTML = pending.length ? pending.map(r => `<div class="card row mt-12" style="justify-content:space-between;"><span>${esc(r.fromName)} (${esc(r.fromCode)})</span><button class="primary" style="padding:6px 12px;">Прийняти</button></div>`).join("") : "";
+
+      const list = document.getElementById("chatContactsList");
+      list.innerHTML = "<strong>Контакти</strong><div class='mt-12' style='display:flex;flex-direction:column;gap:6px;'></div>";
+      const wrap = list.querySelector("div");
+      (self.contacts || []).forEach(c => {
+        const row = document.createElement("div"); row.className = "contact-row";
+        const btn = document.createElement("button"); btn.className = `nav-btn ${self.activeChatId === c.id ? "active" : ""}`; btn.textContent = c.name;
+        btn.onclick = () => { self.activeChatId = c.id; saveState(); renderDoctorMessenger(); };
+        row.appendChild(btn);
+        if (c.id !== "c_ai") {
+          const del = document.createElement("button"); del.className = "danger contact-del-btn"; del.textContent = "✕";
+          del.onclick = () => { self.contacts = self.contacts.filter(x => x.id !== c.id); delete self.chats[c.id]; if (self.activeChatId === c.id) self.activeChatId = "c_ai"; saveState(); renderDoctorMessenger(); };
+          row.appendChild(del);
+        }
+        wrap.appendChild(row);
+      });
+
+      const active = (self.contacts || []).find(c => c.id === self.activeChatId) || (self.contacts || [])[0];
+      if (active) {
+        document.getElementById("activeChatTitle").textContent = `${active.name} · ${active.role}`;
+        document.getElementById("activeChatStatus").textContent = active.code || "";
+        document.getElementById("btnDeleteActiveChat").style.display = active.id !== "c_ai" ? "inline-flex" : "none";
+        const box = document.getElementById("chatMessages");
+        box.innerHTML = ((self.chats && self.chats[active.id]) || []).map(m => `<div class="msg ${esc(m.sender || "in")}">${esc(m.text)}</div>`).join("");
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function ensureDocAudioCtx() { if (!toneCtx) { const AC = window.AudioContext || window.webkitAudioContext; toneCtx = new AC(); } if (toneCtx.state === "suspended") toneCtx.resume(); }
+    function stopDocAudio() {
+      if (toneOsc) { try { toneOsc.stop(); } catch {} toneOsc = null; document.getElementById("btnToggleTone").textContent = "Увімкнути частоту"; }
+      if (natureSource) { try { natureSource.stop(); } catch {} natureSource = null; document.getElementById("btnToggleNature").textContent = "Увімкнути природу"; }
+      clearInterval(relaxCountdown); document.getElementById("relaxTimerDisplay").textContent = "Таймер: вимкнено";
+    }
+
     function drawHistoryChart(scans) {
       const canvas = document.getElementById("historyChart"), ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1242,6 +1355,11 @@
       document.getElementById("btnToggleVoice").textContent = state.settings.voiceEnabled ? pk.voiceOn : pk.voiceOff;
 
       applyAvatars();
+      renderNotificationsInbox();
+      renderRewardsGrid();
+      renderDoctorMessenger();
+      renderOddGame();
+
       document.getElementById("docCodePreview").textContent = state.doctor.code;
       document.getElementById("personalCodeDisplay").textContent = state.doctor.code;
       document.getElementById("statDocCode").textContent = state.doctor.code;
@@ -1354,6 +1472,8 @@
 
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; });
     window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; showToast("CapillaryDoctor встановлено на пристрій."); });
+    window.addEventListener("storage", e => { if (e.key === PATIENT_AVATAR_KEY) renderAll(); });
+
     document.getElementById("btnAuthInstall").onclick = handleInstallClick;
     document.getElementById("btnTopInstall").onclick = handleInstallClick;
 
@@ -1416,6 +1536,80 @@
     };
     document.getElementById("btnResetSudoku").onclick = renderSudoku;
     document.getElementById("btnSwitchSudokuLevel").onclick = () => { state.sudokuLevelIndex = (state.sudokuLevelIndex + 1) % SUDOKU_LEVELS.length; renderSudoku(); };
+    document.getElementById("btnNextOddRound").onclick = () => { state.oddIndexRound += 1; saveState(); renderOddGame(); };
+    document.getElementById("btnStartRhythm").onclick = startRhythmGame;
+    document.getElementById("btnTapRhythm").onclick = tapRhythmBeat;
+
+    document.getElementById("btnToggleTone").onclick = () => {
+      ensureDocAudioCtx();
+      if (toneOsc) { stopDocAudio(); return; }
+      toneOsc = toneCtx.createOscillator(); toneGain = toneCtx.createGain();
+      toneOsc.type = "sine"; toneOsc.frequency.value = Number(document.getElementById("freqSelect").value || 432);
+      toneGain.gain.value = (Number(document.getElementById("toneVolume").value || 25) / 100) * 0.15;
+      toneOsc.connect(toneGain); toneGain.connect(toneCtx.destination); toneOsc.start();
+      document.getElementById("btnToggleTone").textContent = "Вимкнути частоту";
+    };
+    document.getElementById("btnToggleNature").onclick = () => {
+      ensureDocAudioCtx();
+      if (natureSource) { stopDocAudio(); return; }
+      const buf = toneCtx.createBuffer(1, toneCtx.sampleRate * 3, toneCtx.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * 0.18;
+      natureSource = toneCtx.createBufferSource(); natureSource.buffer = buf; natureSource.loop = true;
+      const g = toneCtx.createGain(); g.gain.value = 0.12; natureSource.connect(g); g.connect(toneCtx.destination); natureSource.start();
+      document.getElementById("btnToggleNature").textContent = "Вимкнути природу";
+    };
+    document.getElementById("btnStartRelaxTimer").onclick = () => {
+      const mins = Number(document.getElementById("relaxTimerMinutes").value || 5);
+      stopDocAudio(); let left = mins * 60;
+      const tick = () => { document.getElementById("relaxTimerDisplay").textContent = `Залишилось: ${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`; if (left-- <= 0) stopDocAudio(); };
+      tick(); relaxCountdown = setInterval(tick, 1000);
+    };
+    document.getElementById("btnStopAllAudio").onclick = stopDocAudio;
+    document.getElementById("customAudioInput").onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const p = document.getElementById("customAudioPlayer"); p.src = URL.createObjectURL(f); p.style.display = "block";
+    };
+
+    document.getElementById("btnSendConnectionRequest").onclick = async () => {
+      const code = document.getElementById("contactCodeInput").value.trim().toUpperCase();
+      if (!code) { showToast("Введіть код контакту."); return; }
+      const role = document.getElementById("codeContactRole").value;
+      const alias = document.getElementById("codeContactAlias").value.trim() || `${role} (${code})`;
+      const id = "c_" + Date.now();
+      state.self.contacts.push({ id, name: alias, role, code, status: "accepted" });
+      state.self.chats[id] = [{ sender: "out", text: `Запит на чат надіслано для ${code}.` }];
+      state.self.activeChatId = id;
+      await sendCloudPacket(code, { type: "chat_request", fromCode: state.doctor.code, fromName: state.doctor.name || state.doctor.code, role });
+      document.getElementById("contactCodeInput").value = ""; document.getElementById("codeContactAlias").value = "";
+      saveState(); renderDoctorMessenger(); showToast("Контакт додано.");
+    };
+
+    document.getElementById("btnSendChat").onclick = async () => {
+      const inp = document.getElementById("chatInput"), text = inp.value.trim(); if (!text) return;
+      const cid = state.self.activeChatId || "c_ai";
+      const contact = (state.self.contacts || []).find(c => c.id === cid) || { id: "c_ai", code: "" };
+      state.self.chats[cid] = state.self.chats[cid] || [];
+      state.self.chats[cid].push({ sender: "out", text });
+      if (cid === "c_ai") state.self.chats[cid].push({ sender: "in", text: "Прийнято. За потреби переключіться на картку пацієнта або надішліть рекомендацію." });
+      else if (contact.code) await sendCloudPacket(contact.code, { type: "chat_message", fromCode: state.doctor.code, fromName: state.doctor.name || state.doctor.code, text });
+      inp.value = ""; saveState(); renderDoctorMessenger();
+    };
+
+    document.getElementById("btnSendSummaryReport").onclick = async () => {
+      const cid = state.self.activeChatId || "c_ai", last = state.self.scans[0];
+      const msg = last ? `Звіт: тонус ${last.tone}%, біо-вік ${last.bioAge} р., спазм "${last.spasm}".` : "Звіт: власних сканувань ще немає.";
+      state.self.chats[cid] = state.self.chats[cid] || []; state.self.chats[cid].push({ sender: "out", text: msg });
+      saveState(); renderDoctorMessenger(); showToast("Звіт сформовано.");
+    };
+
+    document.getElementById("btnDocSendSupport").onclick = () => {
+      const to = (document.getElementById("docSupportContact").value || SUPPORT_EMAIL).trim();
+      const body = document.getElementById("docSupportMessage").value.trim();
+      if (!body) { showToast("Введіть текст звернення."); return; }
+      window.open(`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("CapillaryVision Pulse — Кабінет лікаря")}&body=${encodeURIComponent(body)}`, "_blank");
+      document.getElementById("docSupportMessage").value = "";
+      showToast("Звернення підготовлено до надсилання.");
+    };
 
     document.getElementById("btnAddPatientCode").onclick = async () => {
       const code = document.getElementById("patientCodeInput").value.trim().toUpperCase();
