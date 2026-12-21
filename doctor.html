@@ -62,7 +62,7 @@
       --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -154,8 +154,9 @@
       overflow: hidden;
       flex-shrink: 0;
     }
+    .avatar-sm { width: 38px; height: 38px; font-size: 0.8rem; }
     .avatar-lg { width: 88px; height: 88px; font-size: 1.6rem; }
-    .avatar img, .avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar img, .avatar-sm img, .avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .pill {
       display: inline-flex;
@@ -367,7 +368,7 @@
   <div id="docAuthOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="docAuthTitle">
     <div class="modal-box">
       <h1 id="docAuthTitle" style="margin:0 0 8px; font-size:1.5rem;">CapillaryVision Pulse · Кабінет лікаря</h1>
-      <p class="muted" style="margin:0 0 14px;">Окремий простір фахівця. Додайте фото в іконку, заповніть картку лікаря та увійдіть у кабінет.</p>
+      <p class="muted" style="margin:0 0 14px;">Окремий простір фахівця. Додайте фото в іконку, заповніть картку лікаря та увійдіть у кабінет. Контакт: <code>capillaryvision@gmail.com</code>.</p>
 
       <div class="photo-box">
         <div class="avatar avatar-lg" id="authAvatarPreview">MD</div>
@@ -499,7 +500,7 @@
       </div>
 
       <div class="disclaimer" id="uiDisclaimerBar">
-        <strong>Медичне та велнес-застереження:</strong> Платформа створена для превентивного самоконтролю тонусу мікроциркуляції. Власні вимірювання лікаря зберігаються окремо від карток пацієнтів і не є остаточним діагнозом.
+        <strong>Медичне та велнес-застереження:</strong> Платформа створена для превентивного самоконтролю тонусу мікроциркуляції. Власні вимірювання лікаря зберігаються окремо від карток пацієнтів і не є остаточним діагнозом. Контакт: <code>capillaryvision@gmail.com</code>.
       </div>
 
       <!-- 0. ПАЦІЄНТИ ТА АЛЕРТИ -->
@@ -978,6 +979,8 @@
 
   <script>
     const DOC_KEY = "capillaryvision_doctor_full_v1";
+    const PATIENT_AVATAR_KEY = "capillaryvision_patient_avatar_v1";
+    const SUPPORT_EMAIL = "capillaryvision@gmail.com";
     const CLOUD_RELAY_BASES = ["https://ntfy.sh"];
     const CLOUD_TOPIC_PREFIX = "capillaryvision-pulse-v1-";
 
@@ -1004,10 +1007,6 @@
       "Капіляри забезпечують обмін кисню та поживних речовин безпосередньо у тканинах, реагуючи на втому, холод та емоційну напругу.",
       "Короткі перерви кожні 45–60 хвилин допомагають зняти статичне напруження плечей і кистей.",
       "Повільне дихання з подовженим видихом перемикає нервову систему у спокійніший режим."
-    ];
-    const ODD_ROUNDS = [
-      { prompt: "Який елемент зайвий серед факторів відновлення?", options: ["Вода", "Дихальна пауза", "Сон", "Перевтома без сну"], oddIndex: 3, explain: "Перевтома виснажує організм." },
-      { prompt: "Що не належить до м'якого розвантаження?", options: ["Коротка прогулянка", "Звуки природи", "5-та чашка кави", "Розминка шиї"], oddIndex: 2, explain: "Надлишок кофеїну посилює напругу." }
     ];
     const SUDOKU_LEVELS = [
       { puzzle: [[1,0,3,0],[0,4,0,2],[2,0,4,0],[0,3,0,1]], solution: [[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]] },
@@ -1052,15 +1051,18 @@
     })();
 
     let cameraStream = null, camFacing = "environment", scanInterval = null;
-    let rhythmTimer = null, rhythmBeatCount = 0, rhythmHits = 0, rhythmCanTap = false;
     let toneCtx = null, toneOsc = null, toneGain = null, natureSource = null, relaxCountdown = null;
-    let deferredInstallPrompt = null, reminderTimer = null, cloudPollTimer = null;
+    let deferredInstallPrompt = null, cloudPollTimer = null;
     let lastRelayTimestamp = Math.floor(Date.now() / 1000) - 600, seenRelayIds = new Set();
 
     function saveState() { try { localStorage.setItem(DOC_KEY, JSON.stringify(state)); } catch {} }
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     function nowStamp() { return new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
     function topicFor(code) { return CLOUD_TOPIC_PREFIX + String(code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, ""); }
+
+    function getSharedPatientAvatar() {
+      try { return localStorage.getItem(PATIENT_AVATAR_KEY) || ""; } catch { return ""; }
+    }
 
     function speak(text) {
       if (!state.settings.voiceEnabled || !("speechSynthesis" in window) || !text) return;
@@ -1101,6 +1103,7 @@
 
     function handlePhotoFile(file) {
       if (!file) return;
+      if (!file.type.startsWith("image/")) { showToast("Оберіть файл зображення."); return; }
       if (file.size > 1.5 * 1024 * 1024) { showToast("Оберіть фото до 1.5 МБ."); return; }
       const r = new FileReader();
       r.onload = () => { state.doctor.photoDataUrl = String(r.result || ""); saveState(); applyAvatars(); showToast("Фото оновлено."); };
@@ -1125,6 +1128,7 @@
         const raw = await res.text();
         if (!raw.trim()) return;
         let changed = false;
+        const sharedPatientPhoto = getSharedPatientAvatar();
         for (const line of raw.trim().split("\n")) {
           let w; try { w = JSON.parse(line); } catch { continue; }
           if (w.time && w.time > lastRelayTimestamp) lastRelayTimestamp = w.time;
@@ -1132,7 +1136,9 @@
           const key = w.id || w.message; if (seenRelayIds.has(key)) continue; seenRelayIds.add(key);
           let p; try { p = JSON.parse(w.message); } catch { continue; }
           if (!p.fromCode || p.fromCode === state.doctor.code) continue;
-          if (!state.patients.some(x => x.code === p.fromCode)) state.patients.push({ code: p.fromCode, name: p.fromName || p.fromCode, note: "" });
+          if (!state.patients.some(x => x.code === p.fromCode)) {
+            state.patients.push({ code: p.fromCode, name: p.fromName || p.fromCode, note: "", photoDataUrl: p.photoDataUrl || sharedPatientPhoto || "" });
+          }
           const isAlert = /АВТО-АЛЕРТ|критич/i.test(p.text || "");
           state.alerts.unshift({ time: nowStamp(), fromCode: p.fromCode, fromName: p.fromName || p.fromCode, isAlert, text: p.text || "Запит на чат" });
           state.unreadNotificationsCount += 1;
@@ -1166,7 +1172,7 @@
     function buildMedicalPdfHtml() {
       const scans = state.self.scans || [], latest = scans[0] || null;
       const rows = scans.length ? scans.map((s, i) => `<tr><td>${scans.length - i}</td><td>${esc(s.timestamp)}</td><td>${s.tone}%</td><td>${s.bioAge} р.</td><td>${esc(s.spasm)}</td></tr>`).join("") : `<tr><td colspan="5">Скріншотів ще немає — первинний бланк.</td></tr>`;
-      return `<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>Медичний звіт</title><style>body{font-family:DejaVu Sans,Arial,sans-serif;padding:24px;color:#1f1418}h1{color:#881337;border-bottom:2px solid #881337}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #d1d5db;padding:8px}th{background:#4c0519;color:#fff}</style></head><body><h1>CapillaryVision Pulse — Медичний звіт</h1><p><strong>Лікар:</strong> ${esc(state.doctor.name)} (${esc(state.doctor.spec)}) · <strong>Код:</strong> ${esc(state.doctor.code)}</p><p>${latest ? `Останній тонус: ${latest.tone}%, біо-вік: ${latest.bioAge} р.` : "Особисті вимірювання ще не проводилися."}</p><table><thead><tr><th>№</th><th>Дата</th><th>Тонус</th><th>Біо-вік</th><th>Спазм</th></tr></thead><tbody>${rows}</tbody></table><script>setTimeout(()=>window.print(),250)<\/script></body></html>`;
+      return `<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>Медичний звіт</title><style>*,*::before,*::after{box-sizing:border-box}body{font-family:DejaVu Sans,Arial,sans-serif;padding:24px;color:#1f1418}h1{color:#881337;border-bottom:2px solid #881337}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #d1d5db;padding:8px}th{background:#4c0519;color:#fff}</style></head><body><h1>CapillaryVision Pulse — Медичний звіт</h1><p><strong>Лікар:</strong> ${esc(state.doctor.name)} (${esc(state.doctor.spec)}) · <strong>Код:</strong> ${esc(state.doctor.code)} · <strong>Контакт:</strong> ${SUPPORT_EMAIL}</p><p>${latest ? `Останній тонус: ${latest.tone}%, біо-вік: ${latest.bioAge} р.` : "Особисті вимірювання ще не проводилися."}</p><table><thead><tr><th>№</th><th>Дата</th><th>Тонус</th><th>Біо-вік</th><th>Спазм</th></tr></thead><tbody>${rows}</tbody><script>setTimeout(()=>window.print(),250)<\/script></body></html>`;
     }
 
     function exportMedicalPdf() {
@@ -1249,11 +1255,14 @@
       badge.style.display = state.unreadNotificationsCount > 0 ? "inline-flex" : "none";
 
       const pList = document.getElementById("patientsList"), sel = document.getElementById("targetPatientSelect");
+      const sharedPatientPhoto = getSharedPatientAvatar();
       pList.innerHTML = state.patients.length ? "" : `<div class="muted">Немає підключених пацієнтів.</div>`;
       sel.innerHTML = "";
       state.patients.forEach((p, idx) => {
+        const photoSrc = p.photoDataUrl || sharedPatientPhoto || "";
+        const avatarHtml = photoSrc ? `<img src="${photoSrc}" alt="Фото пацієнта" />` : "CV";
         const div = document.createElement("div"); div.className = "card";
-        div.innerHTML = `<div class="row" style="justify-content:space-between;"><strong>${esc(p.name)} (${esc(p.code)})</strong><button class="danger" style="padding:4px 9px;font-size:.8rem;">Прибрати</button></div><input class="mt-12" placeholder="Нотатка..." value="${esc(p.note || "")}" />`;
+        div.innerHTML = `<div class="row" style="justify-content:space-between;"><div class="row"><div class="avatar avatar-sm">${avatarHtml}</div><strong>${esc(p.name)} (${esc(p.code)})</strong></div><button class="danger" style="padding:4px 9px;font-size:.8rem;">Прибрати</button></div><input class="mt-12" placeholder="Нотатка..." value="${esc(p.note || "")}" />`;
         div.querySelector("input").onchange = e => { p.note = e.target.value; saveState(); };
         div.querySelector("button").onclick = () => { state.patients.splice(idx, 1); saveState(); renderAll(); };
         pList.appendChild(div);
@@ -1344,6 +1353,7 @@
     }
 
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; });
+    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; showToast("CapillaryDoctor встановлено на пристрій."); });
     document.getElementById("btnAuthInstall").onclick = handleInstallClick;
     document.getElementById("btnTopInstall").onclick = handleInstallClick;
 
@@ -1410,7 +1420,8 @@
     document.getElementById("btnAddPatientCode").onclick = async () => {
       const code = document.getElementById("patientCodeInput").value.trim().toUpperCase();
       if (!/^[A-Z0-9-]{4,24}$/.test(code)) { showToast("Введіть коректний код пацієнта."); return; }
-      if (!state.patients.some(p => p.code === code)) state.patients.push({ code, name: `Пацієнт (${code})`, note: "" });
+      const sharedPhoto = getSharedPatientAvatar();
+      if (!state.patients.some(p => p.code === code)) state.patients.push({ code, name: `Пацієнт (${code})`, note: "", photoDataUrl: sharedPhoto });
       await sendCloudPacket(code, { type: "chat_request", fromCode: state.doctor.code, fromName: state.doctor.name, role: "Лікар-кардіолог" });
       document.getElementById("patientCodeInput").value = ""; saveState(); renderAll(); showToast("Запит надіслано.");
     };
