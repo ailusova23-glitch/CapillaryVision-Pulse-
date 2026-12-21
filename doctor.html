@@ -270,7 +270,6 @@
       <strong>Велнес-попередження:</strong> Платформа створена для превентивного самоконтролю мікроциркуляції та відновлення. Власні вимірювання лікаря — це особистий трекінг, а скринінг пацієнта не замінює ЕКГ, УЗД або очний огляд.
     </div>
 
-    <!-- Реєстрація / Вхід лікаря -->
     <section class="panel" id="docAuthPanel">
       <h1 style="margin:0 0 6px; font-size:1.45rem;" id="uiAuthTitle">Реєстрація та вхід лікаря / фахівця</h1>
       <p class="muted" style="margin:0;" id="uiAuthSub">
@@ -336,7 +335,6 @@
       </div>
     </section>
 
-    <!-- Робочий простір лікаря -->
     <section class="panel" id="docWorkspace" style="display:none;">
       <div class="row" style="justify-content:space-between;">
         <div class="doc-brand">
@@ -373,7 +371,6 @@
         <button class="tab-btn" data-dtab="profile">⚙️ Профіль, мови та дані</button>
       </div>
 
-      <!-- 1. Пацієнти -->
       <div id="dtab-patients" class="mt-16">
         <div class="grid-2">
           <div class="card">
@@ -399,7 +396,6 @@
         </div>
       </div>
 
-      <!-- 2. Алерти -->
       <div id="dtab-alerts" class="mt-16" style="display:none;">
         <div class="card">
           <div class="row" style="justify-content:space-between;">
@@ -413,7 +409,6 @@
         </div>
       </div>
 
-      <!-- 3. Особистий самоконтроль лікаря (окреме сховище) -->
       <div id="dtab-selfcheck" class="mt-16" style="display:none;">
         <div class="disclaimer">
           <strong>Окремий контур самоконтролю:</strong> Власні сканування, звички, завдання та календар лікаря зберігаються в <code>capillaryvision_doctor_self_v1</code> і не змішуються з картками пацієнтів.
@@ -506,7 +501,6 @@
         </div>
       </div>
 
-      <!-- 4. Аудіорелакс -->
       <div id="dtab-audio" class="mt-16" style="display:none;">
         <div class="card">
           <strong>Таймер релаксації</strong>
@@ -543,7 +537,6 @@
         </div>
       </div>
 
-      <!-- 5. Заклади -->
       <div id="dtab-clinics" class="mt-16" style="display:none;">
         <div class="card">
           <div class="row" style="justify-content:space-between;">
@@ -561,7 +554,6 @@
         </div>
       </div>
 
-      <!-- 6. Прогрес, еко-вплив і нагороди -->
       <div id="dtab-progress" class="mt-16" style="display:none;">
         <div class="grid-3">
           <div class="card"><div class="muted">ЗБЕРЕЖЕНО ПАПЕРУ</div><div id="docEcoPaper" style="font-size:1.5rem; font-weight:800;">0 арк.</div></div>
@@ -571,7 +563,6 @@
         <div id="docBadgesGrid" class="grid-3 mt-16"></div>
       </div>
 
-      <!-- 7. Профіль, мови, тема та резервні копії -->
       <div id="dtab-profile" class="mt-16" style="display:none;">
         <div class="grid-2">
           <div class="card">
@@ -810,7 +801,7 @@
       for (let d = 1; d <= days; d++) {
         const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const dayScans = selfState.scans.filter(s => s.dateISO === iso);
-        let cls = dayScans.length ? (dayScans[0].tone < 55 ? "st-crit" : dayScans[0].tone < 75 ? "st-warn" : "st-ok") : "";
+        const cls = dayScans.length ? (dayScans[0].tone < 55 ? "st-crit" : dayScans[0].tone < 75 ? "st-warn" : "st-ok") : "";
         const btn = document.createElement("button"); btn.className = `cal-day ${cls}`; btn.textContent = d;
         btn.onclick = () => { document.getElementById("selfCalDetails").textContent = dayScans.length ? `${iso}: сканувань ${dayScans.length}, останній тонус ${dayScans[0].tone}%.` : `${iso}: особистих сканувань не було.`; };
         grid.appendChild(btn);
@@ -819,9 +810,8 @@
 
     function renderClinicsAndProgress() {
       const city = document.getElementById("docClinicCity").value;
-      const cList = document.getElementById("docClinicsList");
       const items = DOC_CLINICS.filter(c => city === "all" || c.city === city);
-      cList.innerHTML = items.map(c => `<div class="card"><span class="pill">${esc(c.city)}</span><div class="mt-12"><strong>${esc(c.name)}</strong></div><div class="muted mt-12">${esc(c.addr)}</div></div>`).join("");
+      document.getElementById("docClinicsList").innerHTML = items.map(c => `<div class="card"><span class="pill">${esc(c.city)}</span><div class="mt-12"><strong>${esc(c.name)}</strong></div><div class="muted mt-12">${esc(c.addr)}</div></div>`).join("");
 
       const cnt = selfState.scans.length;
       document.getElementById("docEcoScans").textContent = String(cnt);
@@ -955,7 +945,7 @@
     document.getElementById("btnExportDocPdf").onclick = () => {
       const w = window.open("", "_blank", "width=820,height=640"); if (!w) return;
       const img = docState.photoDataUrl ? `<img src="${docState.photoDataUrl}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #881337;" />` : "";
-      w.document.write(`<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>Картка лікаря</title><style>body{font-family:DejaVu Sans,Arial,sans-serif;padding:24px;color:#1f1418}h1{color:#881337;border-bottom:2px solid #881337}</style></head><body><h1>CapillaryVision Pulse — Картка фахівця</h1><div style="display:flex;gap:14px;align-items:center;">${img}<div><strong>${esc(docState.name)}</strong><br>${esc(docState.spec)} · ${esc(docState.clinic)}<br>Код: <code>${esc(docState.code)}</code></div></div><p class="mt-12">${esc(docState.bio || "")}</p><script>setTimeout(()=>window.print(),250)</script></body></html>`);
+      w.document.write(`<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>Картка лікаря</title><style>body{font-family:DejaVu Sans,Arial,sans-serif;padding:24px;color:#1f1418}h1{color:#881337;border-bottom:2px solid #881337}</style></head><body><h1>CapillaryVision Pulse — Картка фахівця</h1><div style="display:flex;gap:14px;align-items:center;">${img}<div><strong>${esc(docState.name)}</strong><br>${esc(docState.spec)} · ${esc(docState.clinic)}<br>Код: <code>${esc(docState.code)}</code></div></div><p class="mt-12">${esc(docState.bio || "")}</p><script>setTimeout(()=>window.print(),250)<\/script></body></html>`);
       w.document.close();
     };
 
