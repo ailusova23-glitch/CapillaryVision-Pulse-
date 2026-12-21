@@ -25,7 +25,7 @@
       --radius: 20px;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -65,27 +65,21 @@
       box-shadow: 0 0 26px rgba(225, 29, 72, 0.55);
     }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.85rem;
-      letter-spacing: -0.02em;
+    h1 { margin: 0 0 8px; font-size: 1.85rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 0 auto 24px; max-width: 560px; color: var(--text-muted); font-size: 0.96rem; line-height: 1.5; }
+    .top-bar-install { display: flex; justify-content: center; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+    .install-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
     }
+    .install-btn:hover { background: var(--bg-card-hover); }
 
-    .subtitle {
-      margin: 0 auto 28px;
-      max-width: 560px;
-      color: var(--text-muted);
-      font-size: 0.96rem;
-      line-height: 1.5;
-    }
-
-    .roles {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      text-align: left;
-    }
-
+    .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; text-align: left; }
     .role-card {
       display: flex;
       flex-direction: column;
@@ -99,31 +93,10 @@
       color: var(--text-main);
       transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
     }
-
-    .role-card:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(255, 130, 155, 0.55);
-      transform: translateY(-3px);
-    }
-
-    .role-icon {
-      font-size: 1.9rem;
-      line-height: 1;
-    }
-
-    .role-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin: 6px 0;
-    }
-
-    .role-desc {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
+    .role-card:hover { background: var(--bg-card-hover); border-color: rgba(255, 130, 155, 0.55); transform: translateY(-3px); }
+    .role-icon { font-size: 1.9rem; line-height: 1; }
+    .role-title { font-size: 1.2rem; font-weight: 700; margin: 6px 0; }
+    .role-desc { margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.45; }
     .role-cta {
       display: inline-flex;
       align-items: center;
@@ -136,23 +109,25 @@
       background: var(--accent);
       color: #ffffff;
     }
+    .role-card.doctor .role-cta { background: transparent; border: 1px solid var(--accent); color: var(--text-main); }
+    .role-card.doctor:hover .role-cta { background: var(--accent); }
 
-    .role-card.doctor .role-cta {
-      background: transparent;
+    .footer-note { margin-top: 22px; font-size: 0.82rem; color: var(--text-muted); opacity: 0.9; }
+    .footer-note a { color: #ff8fa3; text-decoration: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-panel);
       border: 1px solid var(--accent);
-      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: none;
+      max-width: 340px;
+      z-index: 99;
     }
-
-    .role-card.doctor:hover .role-cta {
-      background: var(--accent);
-    }
-
-    .footer-note {
-      margin-top: 22px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      opacity: 0.85;
-    }
+    .toast.show { display: block; }
 
     @media (max-width: 680px) {
       .shell { padding: 26px 18px; }
@@ -176,6 +151,10 @@
     <p class="subtitle">
       Оберіть потрібний простір для входу: особистий самоконтроль мікроциркуляції або окремий кабінет фахівця.
     </p>
+
+    <div class="top-bar-install">
+      <button type="button" class="install-btn" id="btnInstallPwa">Встановити PWA-додаток</button>
+    </div>
 
     <div class="roles">
       <a class="role-card" href="./patient.html">
@@ -202,8 +181,52 @@
     </div>
 
     <div class="footer-note">
-      Дані користувача зберігаються локально на пристрої. Платформа має превентивний характер і не є остаточним медичним діагнозом.
+      Контакт для звернень: <a href="mailto:capillaryvision@gmail.com">capillaryvision@gmail.com</a> · Дані зберігаються локально на пристрої. Платформа має превентивний характер і не є остаточним медичним діагнозом.
     </div>
   </main>
+
+  <div class="toast" id="indexToast"></div>
+
+  <script>
+    let deferredPrompt = null;
+    const toast = document.getElementById("indexToast");
+    function showIndexToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove("show"), 3800);
+    }
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("btnInstallPwa").textContent = "Встановити CapillaryPulse";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      document.getElementById("btnInstallPwa").textContent = "Додаток встановлено";
+      showIndexToast("CapillaryVision Pulse встановлено на пристрій.");
+    });
+
+    document.getElementById("btnInstallPwa").addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      showIndexToast(
+        isIos
+          ? "На iPhone/iPad: натисніть «Поділитися» → «На екран «Додому»."
+          : "У меню браузера оберіть «Встановити додаток» або «Додати на головний екран»."
+      );
+    });
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
 </body>
 </html>
