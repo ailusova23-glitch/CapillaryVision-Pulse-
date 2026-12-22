@@ -441,7 +441,7 @@
     </div>
   </div>
 
-  <!-- Верхня панель -->
+  <!-- Верхня панель (без "Вибір простору" та кнопки встановлення — перенесено у Налаштування) -->
   <header class="topbar">
     <div class="brand">
       <button class="icon-btn" id="btnToggleMenu" aria-label="Меню" aria-expanded="true">☰</button>
@@ -452,11 +452,9 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <span class="pill" id="headerStreakPill">Серія: 0 дн.</span>
-      <button class="ghost" id="btnTopInstall">Встановити</button>
-      <button class="ghost" id="btnToggleVoice">Голос: УВІМК</button>
-      <button class="ghost" id="btnEnableNotifications">Сповіщення <span class="notif-counter-badge" id="notifBadgeCount">0</span></button>
-      <a class="btn ghost" href="./index.html">Вибір простору</a>
+      <span class="pill" id="headerStreakPill">🔥 Серія: 0 дн.</span>
+      <button class="ghost" id="btnToggleVoice">🔊 Голос: УВІМК</button>
+      <button class="ghost" id="btnEnableNotifications">🔔 Сповіщення <span class="notif-counter-badge" id="notifBadgeCount">0</span></button>
     </div>
   </header>
 
@@ -648,10 +646,10 @@
           <div class="card">
             <strong id="moodHeading">Як ви почуваєтеся зараз?</strong>
             <div class="row mt-12" id="moodGrid">
-              <button type="button" class="mood-card-btn" data-mood="Спокійно" data-desc="Рівний стан, комфортна напруга."><span>Спокійно</span></button>
-              <button type="button" class="mood-card-btn" data-mood="Енергійно" data-desc="Бадьорість і готовність до дій."><span>Енергійно</span></button>
-              <button type="button" class="mood-card-btn" data-mood="Напружено" data-desc="Відчуття стресу або навантаження."><span>Напружено</span></button>
-              <button type="button" class="mood-card-btn" data-mood="Втома / спазм" data-desc="Потрібна пауза та відновлення."><span>Втома / спазм</span></button>
+              <button type="button" class="mood-card-btn" data-mood="Спокійно" data-desc="Рівний стан, комфортна напруга."><span>😌</span><span>Спокійно</span></button>
+              <button type="button" class="mood-card-btn" data-mood="Енергійно" data-desc="Бадьорість і готовність до дій."><span>⚡</span><span>Енергійно</span></button>
+              <button type="button" class="mood-card-btn" data-mood="Напружено" data-desc="Відчуття стресу або навантаження."><span>🌪️</span><span>Напружено</span></button>
+              <button type="button" class="mood-card-btn" data-mood="Втома / спазм" data-desc="Потрібна пауза та відновлення."><span>🌧️</span><span>Втома / спазм</span></button>
             </div>
             <div id="moodExplanationText" class="muted mt-12"></div>
           </div>
@@ -713,8 +711,8 @@
       <section id="tab-clinics" class="panel" style="display:none;">
         <div class="row" style="justify-content:space-between;">
           <div>
-            <h2 id="clinicsHeading">Медичні заклади та центри</h2>
-            <p class="muted" id="clinicsSubtitle" style="margin:0;">Україна та сусідні країни.</p>
+            <h2 id="clinicsHeading">Медичні заклади та центри (Україна та сусідні країни)</h2>
+            <p class="muted" id="clinicsSubtitle" style="margin:0;">Оберіть місто, спеціалізацію, вид установи та критерій сортування.</p>
           </div>
           <div class="row">
             <button class="ghost" id="btnExportMedicalPdfClinic">PDF-звіт</button>
@@ -726,24 +724,24 @@
             <label style="font-size:0.86rem;">Місто / країна:<select id="clinicCitySelect" class="mt-12"></select></label>
             <label style="font-size:0.86rem;">Спеціалізація:<select id="clinicSpecSelect" class="mt-12">
               <option value="all">Усі профілі</option>
-              <option value="cardiology">Кардіологія</option>
-              <option value="angiology">Ангіологія</option>
-              <option value="phlebology">Флебологія</option>
-              <option value="ultrasound">УЗД судин</option>
-              <option value="capillaroscopy">Капіляроскопія</option>
-              <option value="psychology">Психологія</option>
-              <option value="fitness">Спортивна медицина</option>
+              <option value="cardiology">Кардіологія та кардіодіагностика</option>
+              <option value="angiology">Ангіологія та судинна хірургія</option>
+              <option value="phlebology">Флебологія (судини та вени)</option>
+              <option value="ultrasound">УЗД судин / доплерографія</option>
+              <option value="capillaroscopy">Мікроциркуляція / капіляроскопія</option>
+              <option value="psychology">Психологія та відновлення</option>
+              <option value="fitness">Спортивна медицина / тренажерні зали</option>
             </select></label>
             <label style="font-size:0.86rem;">Вид установи:<select id="clinicOwnershipSelect" class="mt-12">
-              <option value="all">Усі види</option><option value="public">Державні</option><option value="private">Приватні</option>
+              <option value="all">Усі види установ</option><option value="public">Державні / комунальні / інститути</option><option value="private">Приватні медичні та велнес-центри</option>
             </select></label>
           </div>
           <div class="grid-2 mt-12">
             <label style="font-size:0.86rem;">Попередній запис:<select id="clinicBookingSelect" class="mt-12">
-              <option value="all">Неважливо</option><option value="yes">Є онлайн-запис</option><option value="no">Реєстратура</option>
+              <option value="all">Неважливо (усі варіанти)</option><option value="yes">Є попередній / онлайн-запис</option><option value="no">Лише запис у реєстратурі</option>
             </select></label>
             <label style="font-size:0.86rem;">Сортування:<select id="clinicSortSelect" class="mt-12">
-              <option value="spec_depth">Широта діагностики</option><option value="level">Рівень закладу</option><option value="online">Наявність запису</option>
+              <option value="spec_depth">Широта профільної діагностики</option><option value="level">Рівень закладу</option><option value="online">Наявність запису</option>
             </select></label>
           </div>
           <div class="row mt-16" style="justify-content:space-between;">
@@ -901,10 +899,10 @@
 
       <!-- 11. НАГОРОДИ -->
       <section id="tab-rewards" class="panel" style="display:none;">
-        <h2>Нагороди та серії</h2>
+        <h2>🏆 Нагороди та серії</h2>
         <div class="grid-2 mt-16">
-          <div class="card"><div class="muted">ПОТОЧНА СЕРІЯ</div><div class="metric-val" id="rewardCurrentStreak">0 дн.</div></div>
-          <div class="card"><div class="muted">НАЙКРАЩА СЕРІЯ</div><div class="metric-val" id="rewardBestStreak">0 дн.</div></div>
+          <div class="card"><div class="muted">🔥 ПОТОЧНА СЕРІЯ</div><div class="metric-val" id="rewardCurrentStreak">0 дн.</div></div>
+          <div class="card"><div class="muted">🏅 НАЙКРАЩА СЕРІЯ</div><div class="metric-val" id="rewardBestStreak">0 дн.</div></div>
         </div>
         <div id="superPrizeBox" class="card superprize-card mt-16"></div>
         <div id="rewardsGrid" class="grid-3 mt-16"></div>
@@ -940,7 +938,11 @@
           </div>
 
           <div class="card">
-            <strong>Тема, голос, 15 мов світу та резервні копії</strong>
+            <strong>Простір, PWA, тема, голос, 15 мов світу та звернення</strong>
+            <div class="row mt-12">
+              <a class="btn ghost" href="./index.html">Вибір простору</a>
+              <button class="ghost" id="btnSettingsInstall">Встановити на пристрій</button>
+            </div>
             <label class="row mt-12" style="cursor:pointer;"><input type="checkbox" id="chkVoiceAssistEnabled" style="width:auto;" /><span>Голосовий супровід</span></label>
             <label class="mt-12" style="display:block;">Тема оформлення
               <select id="themeSelect" class="mt-12">
@@ -993,22 +995,28 @@
     const CLOUD_TOPIC_PREFIX = "capillaryvision-pulse-v1-";
 
     const I18N = {
-      uk: { voiceOn: "Голос: УВІМК", voiceOff: "Голос: ВИМК" },
-      en: { voiceOn: "Voice: ON", voiceOff: "Voice: OFF" },
-      ru: { voiceOn: "Голос: ВКЛ", voiceOff: "Голос: ВЫКЛ" }
+      uk: { voiceOn: "🔊 Голос: УВІМК", voiceOff: "🔇 Голос: ВИМК" },
+      en: { voiceOn: "🔊 Voice: ON", voiceOff: "🔇 Voice: OFF" },
+      ru: { voiceOn: "🔊 Голос: ВКЛ", voiceOff: "🔇 Голос: ВЫКЛ" }
     };
 
     const UKRAINE_CLINICS = [
-      { city: "Харків", name: "ДУ «Національний інститут терапії імені Л.Т. Малої НАМН України»", ownership: "public", levelScore: 3, levelLabel: "Національний інститут", specs: ["cardiology", "ultrasound", "capillaroscopy"], specLabels: ["Кардіологія", "УЗД судин", "Мікроциркуляція"], onlineBooking: true, address: "просп. Любові Малої, 2-А, Харків", criteriaNote: "Поглиблена кардіо- та судинна діагностика." },
+      { city: "Харків", name: "ДУ «Національний інститут терапії імені Л.Т. Малої НАМН України»", ownership: "public", levelScore: 3, levelLabel: "Національний інститут", specs: ["cardiology", "ultrasound", "capillaroscopy"], specLabels: ["Кардіологія", "УЗД судин / доплерографія", "Дослідження мікроциркуляції"], onlineBooking: true, address: "просп. Любові Малої, 2-А, Харків", criteriaNote: "Поглиблена кардіо- та судинна діагностика." },
       { city: "Харків", name: "ДУ «Інститут загальної та невідкладної хірургії ім. В.Т. Зайцева НАМН України»", ownership: "public", levelScore: 3, levelLabel: "Спеціалізований інститут", specs: ["angiology", "phlebology", "ultrasound"], specLabels: ["Ангіологія", "Флебологія", "Дуплекс судин"], onlineBooking: false, address: "в'їзд Балакірєва, 1, Харків", criteriaNote: "Оцінка периферичного кровотоку." },
       { city: "Харків", name: "КНП ХОР «Обласна клінічна лікарня»", ownership: "public", levelScore: 2, levelLabel: "Обласна лікарня", specs: ["cardiology", "ultrasound"], specLabels: ["Кардіологія", "УЗД"], onlineBooking: true, address: "просп. Незалежності, 13, Харків", criteriaNote: "Комплексне обстеження серцево-судинної системи." },
       { city: "Харків", name: "Медичний центр «ОН Клінік Харків»", ownership: "private", levelScore: 1, levelLabel: "Приватний центр", specs: ["cardiology", "phlebology", "ultrasound"], specLabels: ["Кардіологія", "Флебологія", "Доплерографія"], onlineBooking: true, address: "вул. Ярослава Мудрого, Харків", criteriaNote: "Попередній запис на ЕКГ та УЗД." },
-      { city: "Київ", name: "ДУ «ННЦ Інститут кардіології ім. акад. М.Д. Стражеска»", ownership: "public", levelScore: 3, levelLabel: "Національний центр", specs: ["cardiology", "ultrasound", "capillaroscopy"], specLabels: ["Кардіологія", "Судинна діагностика", "Мікроциркуляція"], onlineBooking: true, address: "вул. Святослава Хороброго, 5, Київ", criteriaNote: "Експертна діагностика гіпертензії." },
+      { city: "Харків", name: "Центр психологічної підтримки та відновлення (Харків)", ownership: "private", levelScore: 1, levelLabel: "Психологічний центр", specs: ["psychology"], specLabels: ["Психологія", "Управління стресом"], onlineBooking: true, address: "центр міста, Харків", criteriaNote: "Консультації зі зниження тривожності." },
+      { city: "Харків", name: "Спортивний клуб / зал функціонального відновлення (Харків)", ownership: "private", levelScore: 1, levelLabel: "Спортивний центр", specs: ["fitness"], specLabels: ["Спортивна медицина", "ЛФК"], onlineBooking: true, address: "район м. Архітектора Бекетова, Харків", criteriaNote: "Дозовані кардіопрограми." },
+      { city: "Київ", name: "ДУ «ННЦ Інститут кардіології ім. акад. М.Д. Стражеска»", ownership: "public", levelScore: 3, levelLabel: "Національний науковий центр", specs: ["cardiology", "ultrasound", "capillaroscopy"], specLabels: ["Кардіологія", "Судинна діагностика", "Мікроциркуляція"], onlineBooking: true, address: "вул. Святослава Хороброго, 5, Київ", criteriaNote: "Експертна діагностика гіпертензії." },
       { city: "Київ", name: "Національний інститут хірургії та трансплантології ім. О.О. Шалімова", ownership: "public", levelScore: 3, levelLabel: "Національний інститут", specs: ["angiology", "phlebology", "ultrasound", "capillaroscopy"], specLabels: ["Судинна хірургія", "Флебологія", "Доплерографія", "Капіляроскопія"], onlineBooking: true, address: "вул. Героїв Севастополя, 30, Київ", criteriaNote: "Оцінка капілярного русла." },
+      { city: "Київ", name: "КНП «Київський міський центр серця»", ownership: "public", levelScore: 2, levelLabel: "Міський центр", specs: ["cardiology", "ultrasound"], specLabels: ["Кардіологія", "Функціональна діагностика"], onlineBooking: true, address: "вул. Братиславська, 5-А, Київ", criteriaNote: "Амбулаторна та інструментальна кардіодіагностика." },
       { city: "Львів", name: "Львівський обласний кардіологічний центр", ownership: "public", levelScore: 2, levelLabel: "Обласний центр", specs: ["cardiology", "ultrasound"], specLabels: ["Кардіологія", "УЗД судин"], onlineBooking: true, address: "вул. Кульпарківська, 35, Львів", criteriaNote: "Профільний прийом кардіологів." },
+      { city: "Львів", name: "Перше територіальне медичне об'єднання Львова", ownership: "public", levelScore: 2, levelLabel: "Клінічне об'єднання", specs: ["angiology", "phlebology", "ultrasound", "cardiology"], specLabels: ["Судинна хірургія", "Флебологія", "Дуплексне сканування", "Кардіологія"], onlineBooking: true, address: "вул. Івана Миколайчука, 9, Львів", criteriaNote: "Мультидисциплінарна діагностика судин." },
       { city: "Дніпро", name: "КП «Дніпропетровський обласний центр діагностики»", ownership: "public", levelScore: 2, levelLabel: "Обласний центр", specs: ["cardiology", "ultrasound", "angiology"], specLabels: ["Кардіологія", "Доплерографія", "Ангіологія"], onlineBooking: true, address: "вул. В. Липинського, 14, Дніпро", criteriaNote: "Консультації судинного профілю." },
       { city: "Одеса", name: "КНП «Одеська обласна клінічна лікарня»", ownership: "public", levelScore: 2, levelLabel: "Обласна лікарня", specs: ["angiology", "phlebology", "cardiology", "ultrasound"], specLabels: ["Судинна хірургія", "Флебологія", "Кардіологія", "УЗД"], onlineBooking: true, address: "вул. Академіка Заболотного, 26, Одеса", criteriaNote: "Діагностика периферичного кровообігу." },
-      { city: "Варшава (Польща)", name: "Narodowy Instytut Kardiologii", ownership: "public", levelScore: 3, levelLabel: "Національний інститут", specs: ["cardiology", "ultrasound", "angiology"], specLabels: ["Кардіологія", "УЗД", "Ангіологія"], onlineBooking: true, address: "ul. Alpejska 42, Warszawa", criteriaNote: "Провідний кардіологічний центр Польщі." }
+      { city: "Варшава (Польща)", name: "Narodowy Instytut Kardiologii", ownership: "public", levelScore: 3, levelLabel: "Національний інститут", specs: ["cardiology", "ultrasound", "angiology"], specLabels: ["Кардіологія", "УЗД", "Ангіологія"], onlineBooking: true, address: "ul. Alpejska 42, Warszawa", criteriaNote: "Провідний кардіологічний центр Польщі." },
+      { city: "Кишинів (Молдова)", name: "IMSP Institutul de Cardiologie", ownership: "public", levelScore: 3, levelLabel: "Національний інститут", specs: ["cardiology", "ultrasound"], specLabels: ["Кардіологія", "Функціональна діагностика"], onlineBooking: true, address: "str. Nicolae Testemițanu 29/1, Chișinău", criteriaNote: "Консультативна та інструментальна кардіодіагностика." },
+      { city: "Бухарест (Румунія)", name: "Institutul de Urgență pentru Boli Cardiovasculare «Prof. Dr. C.C. Iliescu»", ownership: "public", levelScore: 3, levelLabel: "Національний інститут", specs: ["cardiology", "angiology", "ultrasound"], specLabels: ["Кардіологія", "Судинна хірургія", "Доплерографія"], onlineBooking: true, address: "Șoseaua Fundeni 258, București", criteriaNote: "Спеціалізована серцево-судинна допомога." }
     ];
 
     const CLINICAL_FACTS = [
@@ -1017,8 +1025,8 @@
       "Повільне дихання з подовженим видихом перемикає нервову систему у спокійніший режим."
     ];
     const ODD_ROUNDS = [
-      { prompt: "Який елемент зайвий серед факторів відновлення?", options: ["Вода", "Дихальна пауза", "Сон", "Перевтома без сну"], oddIndex: 3, explain: "Перевтома виснажує організм." },
-      { prompt: "Що не належить до м'якого розвантаження?", options: ["Коротка прогулянка", "Звуки природи", "5-та чашка кави", "Розминка шиї"], oddIndex: 2, explain: "Надлишок кофеїну посилює напругу." }
+      { prompt: "Який елемент зайвий серед факторів відновлення?", options: ["💧 Вода", "🌿 Дихальна пауза", "🛌 Сон", "⚡ Перевтома без сну"], oddIndex: 3, explain: "Перевтома без сну виснажує організм." },
+      { prompt: "Що не належить до м'якого розвантаження?", options: ["🚶 Коротка прогулянка", "🎧 Звуки природи", "☕ 5-та чашка кави", "🧘 Розминка шиї"], oddIndex: 2, explain: "Надлишок кофеїну посилює напругу." }
     ];
     const SUDOKU_LEVELS = [
       { puzzle: [[1,0,3,0],[0,4,0,2],[2,0,4,0],[0,3,0,1]], solution: [[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]] },
@@ -1073,6 +1081,18 @@
     function nowStamp() { return new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
     function topicFor(code) { return CLOUD_TOPIC_PREFIX + String(code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, ""); }
     function getSharedPatientAvatar() { try { return localStorage.getItem(PATIENT_AVATAR_KEY) || ""; } catch { return ""; } }
+
+    function isAppInstalled() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function syncInstallVisibility() {
+      const installed = isAppInstalled();
+      ["btnAuthInstall", "btnSettingsInstall"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = installed ? "none" : "inline-flex";
+      });
+    }
 
     function speak(text) {
       if (!state.settings.voiceEnabled || !("speechSynthesis" in window) || !text) return;
@@ -1258,36 +1278,42 @@
       document.getElementById("rhythmScoreText").textContent = `Влучень: ${rhythmHits} / 8`;
     }
 
+    function deleteNotificationAt(idx) {
+      state.notifications.splice(idx, 1);
+      state.unreadNotificationsCount = Math.max(0, Number(state.unreadNotificationsCount || 0) - 1);
+      saveState();
+      renderNotificationsInbox();
+      renderAll();
+    }
+
     function renderNotificationsInbox() {
       const list = document.getElementById("notifInboxList");
       if (!state.notifications.length) { list.innerHTML = `<div class="muted mt-12">Сповіщень поки немає.</div>`; return; }
-      list.innerHTML = state.notifications.slice(0, 12).map(n => `
-        <div class="notif-item-row">
-          <div><strong>${esc(n.title)}</strong> <span class="muted">(${esc(n.time || "")})</span><div class="muted">${esc(n.text)}</div></div>
-          <button class="primary" style="padding:6px 12px;font-size:0.82rem;" onclick="switchTab('${esc(n.targetTab || "patients")}')">Перейти</button>
-        </div>
-      `).join("");
+      list.innerHTML = "";
+      state.notifications.slice(0, 12).forEach((n, idx) => {
+        const row = document.createElement("div"); row.className = "notif-item-row";
+        row.innerHTML = `<div style="flex:1;min-width:180px;"><strong>${esc(n.title)}</strong> <span class="muted">(${esc(n.time || "")})</span><div class="muted">${esc(n.text)}</div></div><div class="row"><button class="primary" style="padding:6px 12px;font-size:0.82rem;">Перейти</button><button class="danger" style="padding:6px 10px;font-size:0.82rem;" aria-label="Видалити сповіщення">✕</button></div>`;
+        const [goBtn, delBtn] = row.querySelectorAll("button");
+        goBtn.onclick = () => { document.getElementById("notifInboxCard").classList.remove("show"); switchTab(n.targetTab || "patients"); };
+        delBtn.onclick = () => deleteNotificationAt(idx);
+        list.appendChild(row);
+      });
     }
 
     function renderRewardsGrid() {
       const grid = document.getElementById("rewardsGrid");
-      const count = (state.self.scans || []).length;
-      const sudokuDone = (state.sudokuSolvedLevels || []).length >= SUDOKU_LEVELS.length;
+      const count = (state.self.scans || []).length, sudokuDone = (state.sudokuSolvedLevels || []).length >= SUDOKU_LEVELS.length;
+      const best = count ? 1 : 0, pct = Math.min(100, Math.round((best / 30) * 100));
       const badges = [
-        { emoji: "🩺", title: "Перший скан", desc: "1+ власне вимірювання", ok: count >= 1 },
-        { emoji: "🧩", title: "Судоку 4x4", desc: "Пройдено всі 3 рівні", ok: sudokuDone },
+        { emoji: "🩺", title: "Перший скринінг", desc: "Виконано 1 сканування", ok: count >= 1 },
+        { emoji: "🧩", title: "Майстер усіх Судоку", desc: "Пройдено всі 3 дошки 4x4", ok: sudokuDone },
+        { emoji: "🔥", title: "Серія 3 дні", desc: "3 дні регулярності", ok: best >= 3 },
+        { emoji: "🌟", title: "Тиждень турботи", desc: "7 днів самоконтролю", ok: best >= 7 },
         { emoji: "👥", title: "Клінічна база", desc: "Підключено пацієнта", ok: (state.patients || []).length >= 1 },
         { emoji: "🚨", title: "Контроль алертів", desc: "Отримано подію/алерт", ok: (state.alerts || []).length >= 1 }
       ];
-      grid.innerHTML = badges.map(b => `
-        <div class="card badge ${b.ok ? "" : "locked"}">
-          <div style="font-size:1.4rem;">${b.emoji}</div>
-          <strong class="mt-12" style="display:block;">${esc(b.title)}</strong>
-          <div class="muted mt-12">${esc(b.desc)}</div>
-          <div class="mt-12"><span class="pill">${b.ok ? "Відкрито" : "Заблоковано"}</span></div>
-        </div>
-      `).join("");
-      document.getElementById("superPrizeBox").innerHTML = `<strong>30-денний суперприз</strong><div class="muted mt-12">Прогрес: ${count ? 1 : 0} / 30 днів серії.</div>`;
+      grid.innerHTML = badges.map(b => `<div class="card badge ${b.ok ? "" : "locked"}"><div style="font-size:1.5rem;">${b.emoji}</div><strong class="mt-12" style="display:block;">${esc(b.title)}</strong><div class="muted mt-12">${esc(b.desc)}</div><div class="mt-12"><span class="pill">${b.ok ? "✅ Відкрито" : "🔒 Заблоковано"}</span></div></div>`).join("");
+      document.getElementById("superPrizeBox").innerHTML = `<strong>🎁 СУПЕРПРИЗ · 30 ДНІВ СТРІКУ</strong><div class="muted mt-12">Прогрес: <strong>${best} / 30 днів</strong></div><div class="progress-bar mt-12"><div class="progress-fill" style="width:${pct}%;background:var(--gold);"></div></div>`;
     }
 
     function renderDoctorMessenger() {
@@ -1332,21 +1358,33 @@
 
     function drawHistoryChart(scans) {
       const canvas = document.getElementById("historyChart"), ctx = canvas.getContext("2d");
+      const isLight = document.body.getAttribute("data-theme") === "light", labelColor = isLight ? "#0f172a" : "#e5b8c2";
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const isLight = document.body.getAttribute("data-theme") === "light";
+      const left = 56, right = canvas.width - 24, top = 22, bottom = canvas.height - 36;
       ctx.strokeStyle = isLight ? "rgba(15,23,42,0.3)" : "rgba(255,255,255,0.28)";
-      ctx.beginPath(); ctx.moveTo(50, 20); ctx.lineTo(50, 170); ctx.lineTo(800, 170); ctx.stroke();
-      if (!scans.length) { ctx.fillStyle = isLight ? "#0f172a" : "#e5b8c2"; ctx.fillText("Немає даних для графіка", 70, 95); return; }
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
+      ctx.fillStyle = labelColor; ctx.font = "12px sans-serif";
+      ctx.fillText("100%", 14, top + 6); ctx.fillText("75%", 20, top + (bottom - top) * 0.4); ctx.fillText("40%", 20, bottom);
+      ctx.fillText("Тонус (%)", 8, top - 8); ctx.fillText("Сеанси →", right - 68, bottom + 24);
+      if (!scans.length) { ctx.fillText("Немає даних для побудови графіка", left + 24, (top + bottom) / 2); return; }
+      const w = right - left - 20, h = bottom - top - 10;
       ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 3; ctx.beginPath();
       scans.forEach((sc, i) => {
-        const x = 60 + (scans.length === 1 ? 350 : (i / (scans.length - 1)) * 700);
-        const y = 160 - ((Math.max(40, Math.min(100, sc.tone)) - 40) / 60) * 130;
+        const x = left + 10 + (scans.length === 1 ? w / 2 : (i / (scans.length - 1)) * w);
+        const y = top + 6 + h - ((Math.max(40, Math.min(100, sc.tone)) - 40) / 60) * h;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
+      scans.forEach((sc, i) => {
+        const x = left + 10 + (scans.length === 1 ? w / 2 : (i / (scans.length - 1)) * w);
+        const y = top + 6 + h - ((Math.max(40, Math.min(100, sc.tone)) - 40) / 60) * h;
+        ctx.fillStyle = "#ff4d6d"; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = labelColor; ctx.fillText(`#${i + 1} (${sc.tone}%)`, x - 18, y - 10);
+      });
     }
 
     function renderAll() {
+      syncInstallVisibility();
       document.body.setAttribute("data-theme", state.settings.theme || "burgundy");
       document.getElementById("themeSelect").value = state.settings.theme || "burgundy";
       document.getElementById("langSelect").value = state.settings.lang || "uk";
@@ -1398,7 +1436,9 @@
       const hFilter = document.getElementById("historyFilter").value;
       const fScans = state.self.scans.filter(s => hFilter === "normal" ? s.tone >= 75 : hFilter === "elevated" ? s.tone < 75 : true);
       document.getElementById("historyList").innerHTML = fScans.length ? fScans.map(s => `<div class="card row" style="justify-content:space-between;"><strong>${esc(s.timestamp)}</strong><span>Тонус: ${s.tone}% · Біо-вік: ${s.bioAge} р. · Спазм: ${s.spasm}</span></div>`).join("") : `<div class="card muted">Сеансів поки немає. PDF-звіт усе одно доступний.</div>`;
-      drawHistoryChart(state.self.scans.slice().reverse());
+      const reversed = state.self.scans.slice().reverse();
+      drawHistoryChart(reversed);
+      document.getElementById("historyChartInterpretation").textContent = reversed.length ? `Останній тонус: ${reversed[reversed.length - 1].tone}%.` : "Інтерпретація: виконайте сканування, щоб побачити динаміку.";
 
       const latest = state.self.scans[0];
       document.getElementById("diagBioAge").textContent = latest ? `${latest.bioAge} р.` : "--";
@@ -1411,12 +1451,22 @@
 
       const cSel = document.getElementById("clinicCitySelect");
       if (!cSel.options.length) {
-        cSel.innerHTML = `<option value="all">Усі міста</option>` + Array.from(new Set(UKRAINE_CLINICS.map(c => c.city))).map(c => `<option value="${c}">${c}</option>`).join("");
+        cSel.innerHTML = `<option value="all">Усі міста та країни</option>` + Array.from(new Set(UKRAINE_CLINICS.map(c => c.city))).map(c => `<option value="${c}">${c}</option>`).join("");
         cSel.value = state.settings.selectedCity || "Харків";
       }
-      const cList = UKRAINE_CLINICS.filter(c => (cSel.value === "all" || c.city === cSel.value) && (document.getElementById("clinicSpecSelect").value === "all" || c.specs.includes(document.getElementById("clinicSpecSelect").value)));
+      const specVal = document.getElementById("clinicSpecSelect").value;
+      const ownVal = document.getElementById("clinicOwnershipSelect").value;
+      const bookVal = document.getElementById("clinicBookingSelect").value;
+      const sortVal = document.getElementById("clinicSortSelect").value;
+      let cList = UKRAINE_CLINICS.filter(c =>
+        (cSel.value === "all" || c.city === cSel.value) &&
+        (specVal === "all" || c.specs.includes(specVal)) &&
+        (ownVal === "all" || c.ownership === ownVal) &&
+        (bookVal === "all" || (bookVal === "yes" ? c.onlineBooking : !c.onlineBooking))
+      );
+      cList.sort((a, b) => sortVal === "level" ? b.levelScore - a.levelScore : sortVal === "online" ? Number(b.onlineBooking) - Number(a.onlineBooking) : b.specs.length - a.specs.length);
       document.getElementById("clinicsCriteriaSummary").textContent = `Знайдено: ${cList.length}`;
-      document.getElementById("clinicsList").innerHTML = cList.map(c => `<div class="card clinic-card"><div><span class="pill">${esc(c.city)}</span><strong class="mt-12" style="display:block;">${esc(c.name)}</strong><div class="muted mt-12">${esc(c.address)}</div></div></div>`).join("");
+      document.getElementById("clinicsList").innerHTML = cList.map(c => `<div class="card clinic-card"><div><span class="pill">${esc(c.city)} · ${esc(c.levelLabel)}</span><strong class="mt-12" style="display:block;">${esc(c.name)}</strong><div class="muted mt-12">📍 ${esc(c.address)}</div><div class="tag-list mt-12">${c.specLabels.map(l => `<span class="tag-chip">${esc(l)}</span>`).join("")}</div></div></div>`).join("");
 
       const tDone = state.self.tasks.filter(t => t.done).length;
       document.getElementById("tasksProgressSummary").textContent = `Виконано ${tDone} із ${state.self.tasks.length}`;
@@ -1454,7 +1504,7 @@
       document.getElementById("ecoPaperVal").textContent = `${cnt * 2} арк.`;
       document.getElementById("ecoCo2Val").textContent = `${(cnt * 0.08).toFixed(2)} кг`;
       document.getElementById("ecoScansVal").textContent = String(cnt);
-      document.getElementById("headerStreakPill").textContent = `Серія: ${cnt ? 1 : 0} дн.`;
+      document.getElementById("headerStreakPill").textContent = `🔥 Серія: ${cnt ? 1 : 0} дн.`;
       document.getElementById("rewardCurrentStreak").textContent = `${cnt ? 1 : 0} дн.`;
       document.getElementById("rewardBestStreak").textContent = `${cnt ? 1 : 0} дн.`;
       document.getElementById("baselineNotesInput").value = state.self.baselineNotes || "";
@@ -1470,12 +1520,12 @@
       document.getElementById("profBmiValue").textContent = hm > 0 && wk > 0 ? `${(wk / (hm * hm)).toFixed(1)} кг/м²` : "--";
     }
 
-    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; });
-    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; showToast("CapillaryDoctor встановлено на пристрій."); });
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; syncInstallVisibility(); });
+    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; syncInstallVisibility(); showToast("CapillaryDoctor встановлено на пристрій."); });
     window.addEventListener("storage", e => { if (e.key === PATIENT_AVATAR_KEY) renderAll(); });
 
     document.getElementById("btnAuthInstall").onclick = handleInstallClick;
-    document.getElementById("btnTopInstall").onclick = handleInstallClick;
+    document.getElementById("btnSettingsInstall").onclick = handleInstallClick;
 
     document.getElementById("authPhotoInput").onchange = e => handlePhotoFile(e.target.files[0]);
     document.getElementById("editPhotoInput").onchange = e => handlePhotoFile(e.target.files[0]);
@@ -1638,7 +1688,10 @@
     document.getElementById("forecastMonths").oninput = renderAll;
     document.getElementById("clinicCitySelect").onchange = () => renderAll();
     document.getElementById("clinicSpecSelect").onchange = () => renderAll();
-    document.getElementById("btnSearchClinicsByCriteria").onclick = renderAll;
+    document.getElementById("clinicOwnershipSelect").onchange = () => renderAll();
+    document.getElementById("clinicBookingSelect").onchange = () => renderAll();
+    document.getElementById("clinicSortSelect").onchange = () => renderAll();
+    document.getElementById("btnSearchClinicsByCriteria").onclick = () => renderAll();
 
     document.getElementById("btnAddTask").onclick = () => { const i = document.getElementById("newTaskInput"); if (!i.value.trim()) return; state.self.tasks.push({ id: "t_" + Date.now(), title: i.value.trim(), done: false }); i.value = ""; saveState(); renderAll(); };
     document.getElementById("btnResetTasks").onclick = () => { state.self.tasks.forEach(t => t.done = false); saveState(); renderAll(); };
